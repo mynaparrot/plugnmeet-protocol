@@ -1052,6 +1052,7 @@ type GetClientFilesRes struct {
 	JsFiles          []string `protobuf:"bytes,7,rep,name=js_files,json=jsFiles,proto3" json:"js_files,omitempty"`
 	StaticAssetsPath *string  `protobuf:"bytes,8,opt,name=static_assets_path,json=staticAssetsPath,proto3,oneof" json:"static_assets_path,omitempty"`
 	MsgKey           *string  `protobuf:"bytes,9,opt,name=msg_key,json=msgKey,proto3,oneof" json:"msg_key,omitempty"`
+	ServerUrl        *string  `protobuf:"bytes,10,opt,name=server_url,json=serverUrl,proto3,oneof" json:"server_url,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1147,6 +1148,13 @@ func (x *GetClientFilesRes) GetStaticAssetsPath() string {
 func (x *GetClientFilesRes) GetMsgKey() string {
 	if x != nil && x.MsgKey != nil {
 		return *x.MsgKey
+	}
+	return ""
+}
+
+func (x *GetClientFilesRes) GetServerUrl() string {
+	if x != nil && x.ServerUrl != nil {
+		return *x.ServerUrl
 	}
 	return ""
 }
@@ -1474,7 +1482,7 @@ const file_plugnmeet_auth_room_proto_rawDesc = "" +
 	"\x06result\x18\x04 \x01(\v2\x1f.plugnmeet.FetchPastRoomsResultR\x06result\x12\x1c\n" +
 	"\amsg_key\x18\x05 \x01(\tH\x00R\x06msgKey\x88\x01\x01B\n" +
 	"\n" +
-	"\b_msg_key\"\xcb\x02\n" +
+	"\b_msg_key\"\xfe\x02\n" +
 	"\x11GetClientFilesRes\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\bR\x06status\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x126\n" +
@@ -1485,10 +1493,14 @@ const file_plugnmeet_auth_room_proto_rawDesc = "" +
 	"\tcss_files\x18\x06 \x03(\tR\bcssFiles\x12\x19\n" +
 	"\bjs_files\x18\a \x03(\tR\ajsFiles\x121\n" +
 	"\x12static_assets_path\x18\b \x01(\tH\x00R\x10staticAssetsPath\x88\x01\x01\x12\x1c\n" +
-	"\amsg_key\x18\t \x01(\tH\x01R\x06msgKey\x88\x01\x01B\x15\n" +
+	"\amsg_key\x18\t \x01(\tH\x01R\x06msgKey\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"server_url\x18\n" +
+	" \x01(\tH\x02R\tserverUrl\x88\x01\x01B\x15\n" +
 	"\x13_static_assets_pathB\n" +
 	"\n" +
-	"\b_msg_key\"\xd9\x02\n" +
+	"\b_msg_keyB\r\n" +
+	"\v_server_url\"\xd9\x02\n" +
 	"\x12BroadcastToRoomReq\x12\x1f\n" +
 	"\aroom_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x06roomId\x12$\n" +
 	"\x0eonly_to_admins\x18\x02 \x01(\bR\fonlyToAdmins\x12!\n" +

@@ -125,6 +125,7 @@ message GetClientFilesRes {
   repeated string js_files = 7;
   optional string static_assets_path = 8;
   optional string msg_key = 9;
+  optional string server_url = 10;
 }
 
 message BroadcastToRoomReq {

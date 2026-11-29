@@ -1898,6 +1898,10 @@ func (m *GetClientFilesRes) validate(all bool) error {
 		// no validation rules for MsgKey
 	}
 
+	if m.ServerUrl != nil {
+		// no validation rules for ServerUrl
+	}
+
 	if len(errors) > 0 {
 		return GetClientFilesResMultiError(errors)
 	}
