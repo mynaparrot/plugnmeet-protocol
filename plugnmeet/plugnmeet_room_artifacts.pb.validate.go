@@ -1486,6 +1486,39 @@ func (m *AIAgentSessionSummary) validate(all bool) error {
 
 	}
 
+	if m.SpeechEvaluation != nil {
+
+		if all {
+			switch v := interface{}(m.GetSpeechEvaluation()).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, AIAgentSessionSummaryValidationError{
+						field:  "SpeechEvaluation",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, AIAgentSessionSummaryValidationError{
+						field:  "SpeechEvaluation",
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(m.GetSpeechEvaluation()).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return AIAgentSessionSummaryValidationError{
+					field:  "SpeechEvaluation",
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
 	if len(errors) > 0 {
 		return AIAgentSessionSummaryMultiError(errors)
 	}
@@ -2386,3 +2419,601 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = AIAgentSummaryContinuationValidationError{}
+
+// Validate checks the field values on AIAgentSummarySpeechEvaluation with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *AIAgentSummarySpeechEvaluation) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on AIAgentSummarySpeechEvaluation with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the result is a list of violation errors wrapped in
+// AIAgentSummarySpeechEvaluationMultiError, or nil if none found.
+func (m *AIAgentSummarySpeechEvaluation) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *AIAgentSummarySpeechEvaluation) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for TotalEvaluations
+
+	// no validation rules for AveragePronunciationScore
+
+	// no validation rules for OverallVerdict
+
+	// no validation rules for VerdictCounts
+
+	for idx, item := range m.GetRecurringIssues() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, AIAgentSummarySpeechEvaluationValidationError{
+						field:  fmt.Sprintf("RecurringIssues[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, AIAgentSummarySpeechEvaluationValidationError{
+						field:  fmt.Sprintf("RecurringIssues[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return AIAgentSummarySpeechEvaluationValidationError{
+					field:  fmt.Sprintf("RecurringIssues[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	for idx, item := range m.GetParticipants() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, AIAgentSummarySpeechEvaluationValidationError{
+						field:  fmt.Sprintf("Participants[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, AIAgentSummarySpeechEvaluationValidationError{
+						field:  fmt.Sprintf("Participants[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return AIAgentSummarySpeechEvaluationValidationError{
+					field:  fmt.Sprintf("Participants[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	for idx, item := range m.GetAttempts() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, AIAgentSummarySpeechEvaluationValidationError{
+						field:  fmt.Sprintf("Attempts[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, AIAgentSummarySpeechEvaluationValidationError{
+						field:  fmt.Sprintf("Attempts[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return AIAgentSummarySpeechEvaluationValidationError{
+					field:  fmt.Sprintf("Attempts[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return AIAgentSummarySpeechEvaluationMultiError(errors)
+	}
+
+	return nil
+}
+
+// AIAgentSummarySpeechEvaluationMultiError is an error wrapping multiple
+// validation errors returned by AIAgentSummarySpeechEvaluation.ValidateAll()
+// if the designated constraints aren't met.
+type AIAgentSummarySpeechEvaluationMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m AIAgentSummarySpeechEvaluationMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m AIAgentSummarySpeechEvaluationMultiError) AllErrors() []error { return m }
+
+// AIAgentSummarySpeechEvaluationValidationError is the validation error
+// returned by AIAgentSummarySpeechEvaluation.Validate if the designated
+// constraints aren't met.
+type AIAgentSummarySpeechEvaluationValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e AIAgentSummarySpeechEvaluationValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e AIAgentSummarySpeechEvaluationValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e AIAgentSummarySpeechEvaluationValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e AIAgentSummarySpeechEvaluationValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e AIAgentSummarySpeechEvaluationValidationError) ErrorName() string {
+	return "AIAgentSummarySpeechEvaluationValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e AIAgentSummarySpeechEvaluationValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sAIAgentSummarySpeechEvaluation.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = AIAgentSummarySpeechEvaluationValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = AIAgentSummarySpeechEvaluationValidationError{}
+
+// Validate checks the field values on AIAgentSummaryPronunciationIssue with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the first error encountered is returned, or nil if there are
+// no violations.
+func (m *AIAgentSummaryPronunciationIssue) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on AIAgentSummaryPronunciationIssue with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the result is a list of violation errors wrapped in
+// AIAgentSummaryPronunciationIssueMultiError, or nil if none found.
+func (m *AIAgentSummaryPronunciationIssue) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *AIAgentSummaryPronunciationIssue) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Segment
+
+	// no validation rules for Heard
+
+	// no validation rules for Expected
+
+	// no validation rules for Tip
+
+	// no validation rules for Occurrences
+
+	if len(errors) > 0 {
+		return AIAgentSummaryPronunciationIssueMultiError(errors)
+	}
+
+	return nil
+}
+
+// AIAgentSummaryPronunciationIssueMultiError is an error wrapping multiple
+// validation errors returned by
+// AIAgentSummaryPronunciationIssue.ValidateAll() if the designated
+// constraints aren't met.
+type AIAgentSummaryPronunciationIssueMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m AIAgentSummaryPronunciationIssueMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m AIAgentSummaryPronunciationIssueMultiError) AllErrors() []error { return m }
+
+// AIAgentSummaryPronunciationIssueValidationError is the validation error
+// returned by AIAgentSummaryPronunciationIssue.Validate if the designated
+// constraints aren't met.
+type AIAgentSummaryPronunciationIssueValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e AIAgentSummaryPronunciationIssueValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e AIAgentSummaryPronunciationIssueValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e AIAgentSummaryPronunciationIssueValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e AIAgentSummaryPronunciationIssueValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e AIAgentSummaryPronunciationIssueValidationError) ErrorName() string {
+	return "AIAgentSummaryPronunciationIssueValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e AIAgentSummaryPronunciationIssueValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sAIAgentSummaryPronunciationIssue.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = AIAgentSummaryPronunciationIssueValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = AIAgentSummaryPronunciationIssueValidationError{}
+
+// Validate checks the field values on AIAgentSummarySpeechParticipant with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *AIAgentSummarySpeechParticipant) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on AIAgentSummarySpeechParticipant with
+// the rules defined in the proto definition for this message. If any rules
+// are violated, the result is a list of violation errors wrapped in
+// AIAgentSummarySpeechParticipantMultiError, or nil if none found.
+func (m *AIAgentSummarySpeechParticipant) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *AIAgentSummarySpeechParticipant) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for UserId
+
+	// no validation rules for EvaluationsCount
+
+	// no validation rules for AveragePronunciationScore
+
+	// no validation rules for OverallVerdict
+
+	if m.Name != nil {
+		// no validation rules for Name
+	}
+
+	if len(errors) > 0 {
+		return AIAgentSummarySpeechParticipantMultiError(errors)
+	}
+
+	return nil
+}
+
+// AIAgentSummarySpeechParticipantMultiError is an error wrapping multiple
+// validation errors returned by AIAgentSummarySpeechParticipant.ValidateAll()
+// if the designated constraints aren't met.
+type AIAgentSummarySpeechParticipantMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m AIAgentSummarySpeechParticipantMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m AIAgentSummarySpeechParticipantMultiError) AllErrors() []error { return m }
+
+// AIAgentSummarySpeechParticipantValidationError is the validation error
+// returned by AIAgentSummarySpeechParticipant.Validate if the designated
+// constraints aren't met.
+type AIAgentSummarySpeechParticipantValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e AIAgentSummarySpeechParticipantValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e AIAgentSummarySpeechParticipantValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e AIAgentSummarySpeechParticipantValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e AIAgentSummarySpeechParticipantValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e AIAgentSummarySpeechParticipantValidationError) ErrorName() string {
+	return "AIAgentSummarySpeechParticipantValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e AIAgentSummarySpeechParticipantValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sAIAgentSummarySpeechParticipant.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = AIAgentSummarySpeechParticipantValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = AIAgentSummarySpeechParticipantValidationError{}
+
+// Validate checks the field values on AIAgentSummarySpeechAttempt with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *AIAgentSummarySpeechAttempt) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on AIAgentSummarySpeechAttempt with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// AIAgentSummarySpeechAttemptMultiError, or nil if none found.
+func (m *AIAgentSummarySpeechAttempt) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *AIAgentSummarySpeechAttempt) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for UserId
+
+	// no validation rules for Language
+
+	// no validation rules for ExpectedText
+
+	// no validation rules for PhoneticHeard
+
+	// no validation rules for IntendedText
+
+	// no validation rules for PronunciationScore
+
+	// no validation rules for Verdict
+
+	for idx, item := range m.GetPronunciationIssues() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, AIAgentSummarySpeechAttemptValidationError{
+						field:  fmt.Sprintf("PronunciationIssues[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, AIAgentSummarySpeechAttemptValidationError{
+						field:  fmt.Sprintf("PronunciationIssues[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return AIAgentSummarySpeechAttemptValidationError{
+					field:  fmt.Sprintf("PronunciationIssues[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if m.Name != nil {
+		// no validation rules for Name
+	}
+
+	if len(errors) > 0 {
+		return AIAgentSummarySpeechAttemptMultiError(errors)
+	}
+
+	return nil
+}
+
+// AIAgentSummarySpeechAttemptMultiError is an error wrapping multiple
+// validation errors returned by AIAgentSummarySpeechAttempt.ValidateAll() if
+// the designated constraints aren't met.
+type AIAgentSummarySpeechAttemptMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m AIAgentSummarySpeechAttemptMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m AIAgentSummarySpeechAttemptMultiError) AllErrors() []error { return m }
+
+// AIAgentSummarySpeechAttemptValidationError is the validation error returned
+// by AIAgentSummarySpeechAttempt.Validate if the designated constraints
+// aren't met.
+type AIAgentSummarySpeechAttemptValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e AIAgentSummarySpeechAttemptValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e AIAgentSummarySpeechAttemptValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e AIAgentSummarySpeechAttemptValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e AIAgentSummarySpeechAttemptValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e AIAgentSummarySpeechAttemptValidationError) ErrorName() string {
+	return "AIAgentSummarySpeechAttemptValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e AIAgentSummarySpeechAttemptValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sAIAgentSummarySpeechAttempt.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = AIAgentSummarySpeechAttemptValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = AIAgentSummarySpeechAttemptValidationError{}

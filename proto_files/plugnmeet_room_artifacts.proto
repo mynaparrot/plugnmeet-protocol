@@ -122,10 +122,13 @@ message AIAgentSessionSummary {
   AIAgentSummaryWorkspaceActivity workspace_activity = 8;
   AIAgentSummaryContinuation continuation = 9;
   string narrative_summary = 10;
-  // usage is keyed by role: "session", "delegation" or "summary".
+  // usage is keyed by role: "session", "delegation", "summary", "speech_eval" or "vision".
   map<string, RoomArtifactTokenUsage> usage = 11;
   // avatar_usage records the realtime video avatar duration and cost when an avatar was used.
   optional RoomArtifactDurationUsage avatar_usage = 12;
+  // Optional pronunciation and speech evaluation scorecard populated when
+  // evaluate_speech ran during the session (omitted for non-speech-eval sessions).
+  optional AIAgentSummarySpeechEvaluation speech_evaluation = 13;
 }
 
 message AIAgentSummarySession {
@@ -188,4 +191,44 @@ message AIAgentSummaryContinuation {
   string recommended_warm_up = 2;
   repeated string unfinished_subtopics = 3;
   string previous_session_context_prompt = 4;
+}
+
+message AIAgentSummarySpeechEvaluation {
+  int32 total_evaluations = 1;
+  int32 average_pronunciation_score = 2;
+  string overall_verdict = 3;
+  repeated string languages = 4;
+  map<string, int32> verdict_counts = 5;
+  repeated AIAgentSummaryPronunciationIssue recurring_issues = 6;
+  repeated AIAgentSummarySpeechParticipant participants = 7;
+  repeated AIAgentSummarySpeechAttempt attempts = 8;
+}
+
+message AIAgentSummaryPronunciationIssue {
+  string segment = 1;
+  string heard = 2;
+  string expected = 3;
+  string tip = 4;
+  int32 occurrences = 5;
+}
+
+message AIAgentSummarySpeechParticipant {
+  string user_id = 1;
+  optional string name = 2;
+  int32 evaluations_count = 3;
+  int32 average_pronunciation_score = 4;
+  string overall_verdict = 5;
+}
+
+message AIAgentSummarySpeechAttempt {
+  string user_id = 1;
+  optional string name = 2;
+  string language = 3;
+  string expected_text = 4;
+  string phonetic_heard = 5;
+  string intended_text = 6;
+  int32 pronunciation_score = 7;
+  string verdict = 8;
+  repeated AIAgentSummaryPronunciationIssue pronunciation_issues = 9;
+  repeated string grammar_issues = 10;
 }

@@ -732,12 +732,15 @@ type AIAgentSessionSummary struct {
 	WorkspaceActivity *AIAgentSummaryWorkspaceActivity `protobuf:"bytes,8,opt,name=workspace_activity,json=workspaceActivity,proto3" json:"workspace_activity,omitempty"`
 	Continuation      *AIAgentSummaryContinuation      `protobuf:"bytes,9,opt,name=continuation,proto3" json:"continuation,omitempty"`
 	NarrativeSummary  string                           `protobuf:"bytes,10,opt,name=narrative_summary,json=narrativeSummary,proto3" json:"narrative_summary,omitempty"`
-	// usage is keyed by role: "session", "delegation" or "summary".
+	// usage is keyed by role: "session", "delegation", "summary", "speech_eval" or "vision".
 	Usage map[string]*RoomArtifactTokenUsage `protobuf:"bytes,11,rep,name=usage,proto3" json:"usage,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// avatar_usage records the realtime video avatar duration and cost when an avatar was used.
-	AvatarUsage   *RoomArtifactDurationUsage `protobuf:"bytes,12,opt,name=avatar_usage,json=avatarUsage,proto3,oneof" json:"avatar_usage,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AvatarUsage *RoomArtifactDurationUsage `protobuf:"bytes,12,opt,name=avatar_usage,json=avatarUsage,proto3,oneof" json:"avatar_usage,omitempty"`
+	// Optional pronunciation and speech evaluation scorecard populated when
+	// evaluate_speech ran during the session (omitted for non-speech-eval sessions).
+	SpeechEvaluation *AIAgentSummarySpeechEvaluation `protobuf:"bytes,13,opt,name=speech_evaluation,json=speechEvaluation,proto3,oneof" json:"speech_evaluation,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AIAgentSessionSummary) Reset() {
@@ -850,6 +853,13 @@ func (x *AIAgentSessionSummary) GetUsage() map[string]*RoomArtifactTokenUsage {
 func (x *AIAgentSessionSummary) GetAvatarUsage() *RoomArtifactDurationUsage {
 	if x != nil {
 		return x.AvatarUsage
+	}
+	return nil
+}
+
+func (x *AIAgentSessionSummary) GetSpeechEvaluation() *AIAgentSummarySpeechEvaluation {
+	if x != nil {
+		return x.SpeechEvaluation
 	}
 	return nil
 }
@@ -1434,6 +1444,374 @@ func (x *AIAgentSummaryContinuation) GetPreviousSessionContextPrompt() string {
 	return ""
 }
 
+type AIAgentSummarySpeechEvaluation struct {
+	state                     protoimpl.MessageState              `protogen:"open.v1"`
+	TotalEvaluations          int32                               `protobuf:"varint,1,opt,name=total_evaluations,json=totalEvaluations,proto3" json:"total_evaluations,omitempty"`
+	AveragePronunciationScore int32                               `protobuf:"varint,2,opt,name=average_pronunciation_score,json=averagePronunciationScore,proto3" json:"average_pronunciation_score,omitempty"`
+	OverallVerdict            string                              `protobuf:"bytes,3,opt,name=overall_verdict,json=overallVerdict,proto3" json:"overall_verdict,omitempty"`
+	Languages                 []string                            `protobuf:"bytes,4,rep,name=languages,proto3" json:"languages,omitempty"`
+	VerdictCounts             map[string]int32                    `protobuf:"bytes,5,rep,name=verdict_counts,json=verdictCounts,proto3" json:"verdict_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	RecurringIssues           []*AIAgentSummaryPronunciationIssue `protobuf:"bytes,6,rep,name=recurring_issues,json=recurringIssues,proto3" json:"recurring_issues,omitempty"`
+	Participants              []*AIAgentSummarySpeechParticipant  `protobuf:"bytes,7,rep,name=participants,proto3" json:"participants,omitempty"`
+	Attempts                  []*AIAgentSummarySpeechAttempt      `protobuf:"bytes,8,rep,name=attempts,proto3" json:"attempts,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *AIAgentSummarySpeechEvaluation) Reset() {
+	*x = AIAgentSummarySpeechEvaluation{}
+	mi := &file_plugnmeet_room_artifacts_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AIAgentSummarySpeechEvaluation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AIAgentSummarySpeechEvaluation) ProtoMessage() {}
+
+func (x *AIAgentSummarySpeechEvaluation) ProtoReflect() protoreflect.Message {
+	mi := &file_plugnmeet_room_artifacts_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AIAgentSummarySpeechEvaluation.ProtoReflect.Descriptor instead.
+func (*AIAgentSummarySpeechEvaluation) Descriptor() ([]byte, []int) {
+	return file_plugnmeet_room_artifacts_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *AIAgentSummarySpeechEvaluation) GetTotalEvaluations() int32 {
+	if x != nil {
+		return x.TotalEvaluations
+	}
+	return 0
+}
+
+func (x *AIAgentSummarySpeechEvaluation) GetAveragePronunciationScore() int32 {
+	if x != nil {
+		return x.AveragePronunciationScore
+	}
+	return 0
+}
+
+func (x *AIAgentSummarySpeechEvaluation) GetOverallVerdict() string {
+	if x != nil {
+		return x.OverallVerdict
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechEvaluation) GetLanguages() []string {
+	if x != nil {
+		return x.Languages
+	}
+	return nil
+}
+
+func (x *AIAgentSummarySpeechEvaluation) GetVerdictCounts() map[string]int32 {
+	if x != nil {
+		return x.VerdictCounts
+	}
+	return nil
+}
+
+func (x *AIAgentSummarySpeechEvaluation) GetRecurringIssues() []*AIAgentSummaryPronunciationIssue {
+	if x != nil {
+		return x.RecurringIssues
+	}
+	return nil
+}
+
+func (x *AIAgentSummarySpeechEvaluation) GetParticipants() []*AIAgentSummarySpeechParticipant {
+	if x != nil {
+		return x.Participants
+	}
+	return nil
+}
+
+func (x *AIAgentSummarySpeechEvaluation) GetAttempts() []*AIAgentSummarySpeechAttempt {
+	if x != nil {
+		return x.Attempts
+	}
+	return nil
+}
+
+type AIAgentSummaryPronunciationIssue struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Segment       string                 `protobuf:"bytes,1,opt,name=segment,proto3" json:"segment,omitempty"`
+	Heard         string                 `protobuf:"bytes,2,opt,name=heard,proto3" json:"heard,omitempty"`
+	Expected      string                 `protobuf:"bytes,3,opt,name=expected,proto3" json:"expected,omitempty"`
+	Tip           string                 `protobuf:"bytes,4,opt,name=tip,proto3" json:"tip,omitempty"`
+	Occurrences   int32                  `protobuf:"varint,5,opt,name=occurrences,proto3" json:"occurrences,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AIAgentSummaryPronunciationIssue) Reset() {
+	*x = AIAgentSummaryPronunciationIssue{}
+	mi := &file_plugnmeet_room_artifacts_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AIAgentSummaryPronunciationIssue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AIAgentSummaryPronunciationIssue) ProtoMessage() {}
+
+func (x *AIAgentSummaryPronunciationIssue) ProtoReflect() protoreflect.Message {
+	mi := &file_plugnmeet_room_artifacts_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AIAgentSummaryPronunciationIssue.ProtoReflect.Descriptor instead.
+func (*AIAgentSummaryPronunciationIssue) Descriptor() ([]byte, []int) {
+	return file_plugnmeet_room_artifacts_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *AIAgentSummaryPronunciationIssue) GetSegment() string {
+	if x != nil {
+		return x.Segment
+	}
+	return ""
+}
+
+func (x *AIAgentSummaryPronunciationIssue) GetHeard() string {
+	if x != nil {
+		return x.Heard
+	}
+	return ""
+}
+
+func (x *AIAgentSummaryPronunciationIssue) GetExpected() string {
+	if x != nil {
+		return x.Expected
+	}
+	return ""
+}
+
+func (x *AIAgentSummaryPronunciationIssue) GetTip() string {
+	if x != nil {
+		return x.Tip
+	}
+	return ""
+}
+
+func (x *AIAgentSummaryPronunciationIssue) GetOccurrences() int32 {
+	if x != nil {
+		return x.Occurrences
+	}
+	return 0
+}
+
+type AIAgentSummarySpeechParticipant struct {
+	state                     protoimpl.MessageState `protogen:"open.v1"`
+	UserId                    string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Name                      *string                `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	EvaluationsCount          int32                  `protobuf:"varint,3,opt,name=evaluations_count,json=evaluationsCount,proto3" json:"evaluations_count,omitempty"`
+	AveragePronunciationScore int32                  `protobuf:"varint,4,opt,name=average_pronunciation_score,json=averagePronunciationScore,proto3" json:"average_pronunciation_score,omitempty"`
+	OverallVerdict            string                 `protobuf:"bytes,5,opt,name=overall_verdict,json=overallVerdict,proto3" json:"overall_verdict,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *AIAgentSummarySpeechParticipant) Reset() {
+	*x = AIAgentSummarySpeechParticipant{}
+	mi := &file_plugnmeet_room_artifacts_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AIAgentSummarySpeechParticipant) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AIAgentSummarySpeechParticipant) ProtoMessage() {}
+
+func (x *AIAgentSummarySpeechParticipant) ProtoReflect() protoreflect.Message {
+	mi := &file_plugnmeet_room_artifacts_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AIAgentSummarySpeechParticipant.ProtoReflect.Descriptor instead.
+func (*AIAgentSummarySpeechParticipant) Descriptor() ([]byte, []int) {
+	return file_plugnmeet_room_artifacts_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *AIAgentSummarySpeechParticipant) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechParticipant) GetName() string {
+	if x != nil && x.Name != nil {
+		return *x.Name
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechParticipant) GetEvaluationsCount() int32 {
+	if x != nil {
+		return x.EvaluationsCount
+	}
+	return 0
+}
+
+func (x *AIAgentSummarySpeechParticipant) GetAveragePronunciationScore() int32 {
+	if x != nil {
+		return x.AveragePronunciationScore
+	}
+	return 0
+}
+
+func (x *AIAgentSummarySpeechParticipant) GetOverallVerdict() string {
+	if x != nil {
+		return x.OverallVerdict
+	}
+	return ""
+}
+
+type AIAgentSummarySpeechAttempt struct {
+	state               protoimpl.MessageState              `protogen:"open.v1"`
+	UserId              string                              `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Name                *string                             `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	Language            string                              `protobuf:"bytes,3,opt,name=language,proto3" json:"language,omitempty"`
+	ExpectedText        string                              `protobuf:"bytes,4,opt,name=expected_text,json=expectedText,proto3" json:"expected_text,omitempty"`
+	PhoneticHeard       string                              `protobuf:"bytes,5,opt,name=phonetic_heard,json=phoneticHeard,proto3" json:"phonetic_heard,omitempty"`
+	IntendedText        string                              `protobuf:"bytes,6,opt,name=intended_text,json=intendedText,proto3" json:"intended_text,omitempty"`
+	PronunciationScore  int32                               `protobuf:"varint,7,opt,name=pronunciation_score,json=pronunciationScore,proto3" json:"pronunciation_score,omitempty"`
+	Verdict             string                              `protobuf:"bytes,8,opt,name=verdict,proto3" json:"verdict,omitempty"`
+	PronunciationIssues []*AIAgentSummaryPronunciationIssue `protobuf:"bytes,9,rep,name=pronunciation_issues,json=pronunciationIssues,proto3" json:"pronunciation_issues,omitempty"`
+	GrammarIssues       []string                            `protobuf:"bytes,10,rep,name=grammar_issues,json=grammarIssues,proto3" json:"grammar_issues,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *AIAgentSummarySpeechAttempt) Reset() {
+	*x = AIAgentSummarySpeechAttempt{}
+	mi := &file_plugnmeet_room_artifacts_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AIAgentSummarySpeechAttempt) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AIAgentSummarySpeechAttempt) ProtoMessage() {}
+
+func (x *AIAgentSummarySpeechAttempt) ProtoReflect() protoreflect.Message {
+	mi := &file_plugnmeet_room_artifacts_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AIAgentSummarySpeechAttempt.ProtoReflect.Descriptor instead.
+func (*AIAgentSummarySpeechAttempt) Descriptor() ([]byte, []int) {
+	return file_plugnmeet_room_artifacts_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetName() string {
+	if x != nil && x.Name != nil {
+		return *x.Name
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetExpectedText() string {
+	if x != nil {
+		return x.ExpectedText
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetPhoneticHeard() string {
+	if x != nil {
+		return x.PhoneticHeard
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetIntendedText() string {
+	if x != nil {
+		return x.IntendedText
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetPronunciationScore() int32 {
+	if x != nil {
+		return x.PronunciationScore
+	}
+	return 0
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetVerdict() string {
+	if x != nil {
+		return x.Verdict
+	}
+	return ""
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetPronunciationIssues() []*AIAgentSummaryPronunciationIssue {
+	if x != nil {
+		return x.PronunciationIssues
+	}
+	return nil
+}
+
+func (x *AIAgentSummarySpeechAttempt) GetGrammarIssues() []string {
+	if x != nil {
+		return x.GrammarIssues
+	}
+	return nil
+}
+
 var File_plugnmeet_room_artifacts_proto protoreflect.FileDescriptor
 
 const file_plugnmeet_room_artifacts_proto_rawDesc = "" +
@@ -1505,7 +1883,7 @@ const file_plugnmeet_room_artifacts_proto_rawDesc = "" +
 	"\x04type\x18\x01 \x01(\x0e2\x1b.plugnmeet.RoomArtifactTypeR\x04type\x12\x1f\n" +
 	"\vartifact_id\x18\x02 \x01(\tR\n" +
 	"artifactId\x12;\n" +
-	"\bmetadata\x18\x03 \x01(\v2\x1f.plugnmeet.RoomArtifactMetadataR\bmetadata\"\x8f\a\n" +
+	"\bmetadata\x18\x03 \x01(\v2\x1f.plugnmeet.RoomArtifactMetadataR\bmetadata\"\x82\b\n" +
 	"\x15AIAgentSessionSummary\x12%\n" +
 	"\x0esummary_source\x18\x01 \x01(\tR\rsummarySource\x12!\n" +
 	"\fgenerated_at\x18\x02 \x01(\tR\vgeneratedAt\x12<\n" +
@@ -1521,12 +1899,14 @@ const file_plugnmeet_room_artifacts_proto_rawDesc = "" +
 	"\x11narrative_summary\x18\n" +
 	" \x01(\tR\x10narrativeSummary\x12A\n" +
 	"\x05usage\x18\v \x03(\v2+.plugnmeet.AIAgentSessionSummary.UsageEntryR\x05usage\x12L\n" +
-	"\favatar_usage\x18\f \x01(\v2$.plugnmeet.RoomArtifactDurationUsageH\x00R\vavatarUsage\x88\x01\x01\x1a[\n" +
+	"\favatar_usage\x18\f \x01(\v2$.plugnmeet.RoomArtifactDurationUsageH\x00R\vavatarUsage\x88\x01\x01\x12[\n" +
+	"\x11speech_evaluation\x18\r \x01(\v2).plugnmeet.AIAgentSummarySpeechEvaluationH\x01R\x10speechEvaluation\x88\x01\x01\x1a[\n" +
 	"\n" +
 	"UsageEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x127\n" +
 	"\x05value\x18\x02 \x01(\v2!.plugnmeet.RoomArtifactTokenUsageR\x05value:\x028\x01B\x0f\n" +
-	"\r_avatar_usage\"\xbb\x03\n" +
+	"\r_avatar_usageB\x14\n" +
+	"\x12_speech_evaluation\"\xbb\x03\n" +
 	"\x15AIAgentSummarySession\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x19\n" +
 	"\broom_sid\x18\x02 \x01(\tR\aroomSid\x12\x1d\n" +
@@ -1585,7 +1965,45 @@ const file_plugnmeet_room_artifacts_proto_rawDesc = "" +
 	"\x12next_session_focus\x18\x01 \x01(\tR\x10nextSessionFocus\x12.\n" +
 	"\x13recommended_warm_up\x18\x02 \x01(\tR\x11recommendedWarmUp\x121\n" +
 	"\x14unfinished_subtopics\x18\x03 \x03(\tR\x13unfinishedSubtopics\x12E\n" +
-	"\x1fprevious_session_context_prompt\x18\x04 \x01(\tR\x1cpreviousSessionContextPrompt*\x93\x03\n" +
+	"\x1fprevious_session_context_prompt\x18\x04 \x01(\tR\x1cpreviousSessionContextPrompt\"\xe7\x04\n" +
+	"\x1eAIAgentSummarySpeechEvaluation\x12+\n" +
+	"\x11total_evaluations\x18\x01 \x01(\x05R\x10totalEvaluations\x12>\n" +
+	"\x1baverage_pronunciation_score\x18\x02 \x01(\x05R\x19averagePronunciationScore\x12'\n" +
+	"\x0foverall_verdict\x18\x03 \x01(\tR\x0eoverallVerdict\x12\x1c\n" +
+	"\tlanguages\x18\x04 \x03(\tR\tlanguages\x12c\n" +
+	"\x0everdict_counts\x18\x05 \x03(\v2<.plugnmeet.AIAgentSummarySpeechEvaluation.VerdictCountsEntryR\rverdictCounts\x12V\n" +
+	"\x10recurring_issues\x18\x06 \x03(\v2+.plugnmeet.AIAgentSummaryPronunciationIssueR\x0frecurringIssues\x12N\n" +
+	"\fparticipants\x18\a \x03(\v2*.plugnmeet.AIAgentSummarySpeechParticipantR\fparticipants\x12B\n" +
+	"\battempts\x18\b \x03(\v2&.plugnmeet.AIAgentSummarySpeechAttemptR\battempts\x1a@\n" +
+	"\x12VerdictCountsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\xa2\x01\n" +
+	" AIAgentSummaryPronunciationIssue\x12\x18\n" +
+	"\asegment\x18\x01 \x01(\tR\asegment\x12\x14\n" +
+	"\x05heard\x18\x02 \x01(\tR\x05heard\x12\x1a\n" +
+	"\bexpected\x18\x03 \x01(\tR\bexpected\x12\x10\n" +
+	"\x03tip\x18\x04 \x01(\tR\x03tip\x12 \n" +
+	"\voccurrences\x18\x05 \x01(\x05R\voccurrences\"\xf2\x01\n" +
+	"\x1fAIAgentSummarySpeechParticipant\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
+	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12+\n" +
+	"\x11evaluations_count\x18\x03 \x01(\x05R\x10evaluationsCount\x12>\n" +
+	"\x1baverage_pronunciation_score\x18\x04 \x01(\x05R\x19averagePronunciationScore\x12'\n" +
+	"\x0foverall_verdict\x18\x05 \x01(\tR\x0eoverallVerdictB\a\n" +
+	"\x05_name\"\xb7\x03\n" +
+	"\x1bAIAgentSummarySpeechAttempt\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
+	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12\x1a\n" +
+	"\blanguage\x18\x03 \x01(\tR\blanguage\x12#\n" +
+	"\rexpected_text\x18\x04 \x01(\tR\fexpectedText\x12%\n" +
+	"\x0ephonetic_heard\x18\x05 \x01(\tR\rphoneticHeard\x12#\n" +
+	"\rintended_text\x18\x06 \x01(\tR\fintendedText\x12/\n" +
+	"\x13pronunciation_score\x18\a \x01(\x05R\x12pronunciationScore\x12\x18\n" +
+	"\averdict\x18\b \x01(\tR\averdict\x12^\n" +
+	"\x14pronunciation_issues\x18\t \x03(\v2+.plugnmeet.AIAgentSummaryPronunciationIssueR\x13pronunciationIssues\x12%\n" +
+	"\x0egrammar_issues\x18\n" +
+	" \x03(\tR\rgrammarIssuesB\a\n" +
+	"\x05_name*\x93\x03\n" +
 	"\x10RoomArtifactType\x12\x14\n" +
 	"\x10UNKNOWN_ARTIFACT\x10\x00\x12\x15\n" +
 	"\x11MEETING_ANALYTICS\x10\x01\x12\x13\n" +
@@ -1617,35 +2035,40 @@ func file_plugnmeet_room_artifacts_proto_rawDescGZIP() []byte {
 }
 
 var file_plugnmeet_room_artifacts_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_plugnmeet_room_artifacts_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_plugnmeet_room_artifacts_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_plugnmeet_room_artifacts_proto_goTypes = []any{
-	(RoomArtifactType)(0),                   // 0: plugnmeet.RoomArtifactType
-	(*RoomArtifactFileInfo)(nil),            // 1: plugnmeet.RoomArtifactFileInfo
-	(*RoomArtifactProviderJobInfo)(nil),     // 2: plugnmeet.RoomArtifactProviderJobInfo
-	(*RoomArtifactUserInfo)(nil),            // 3: plugnmeet.RoomArtifactUserInfo
-	(*RoomArtifactTokenUsage)(nil),          // 4: plugnmeet.RoomArtifactTokenUsage
-	(*RoomArtifactDurationUsage)(nil),       // 5: plugnmeet.RoomArtifactDurationUsage
-	(*RoomArtifactCharacterCountUsage)(nil), // 6: plugnmeet.RoomArtifactCharacterCountUsage
-	(*RoomArtifactMetadata)(nil),            // 7: plugnmeet.RoomArtifactMetadata
-	(*RoomArtifactWebhookEvent)(nil),        // 8: plugnmeet.RoomArtifactWebhookEvent
-	(*AIAgentSessionSummary)(nil),           // 9: plugnmeet.AIAgentSessionSummary
-	(*AIAgentSummarySession)(nil),           // 10: plugnmeet.AIAgentSummarySession
-	(*AIAgentSummaryEvaluation)(nil),        // 11: plugnmeet.AIAgentSummaryEvaluation
-	(*AIAgentSummaryQuizEvaluation)(nil),    // 12: plugnmeet.AIAgentSummaryQuizEvaluation
-	(*AIAgentSummaryQuizQuestion)(nil),      // 13: plugnmeet.AIAgentSummaryQuizQuestion
-	(*AIAgentSummaryProgressEntry)(nil),     // 14: plugnmeet.AIAgentSummaryProgressEntry
-	(*AIAgentSummaryWorkspaceActivity)(nil), // 15: plugnmeet.AIAgentSummaryWorkspaceActivity
-	(*AIAgentSummaryContinuation)(nil),      // 16: plugnmeet.AIAgentSummaryContinuation
-	nil,                                     // 17: plugnmeet.RoomArtifactTokenUsage.BreakdownEntry
-	nil,                                     // 18: plugnmeet.RoomArtifactDurationUsage.BreakdownEntry
-	nil,                                     // 19: plugnmeet.RoomArtifactCharacterCountUsage.BreakdownEntry
-	nil,                                     // 20: plugnmeet.AIAgentSessionSummary.UsageEntry
-	nil,                                     // 21: plugnmeet.AIAgentSummaryWorkspaceActivity.ToolsUsedEntry
+	(RoomArtifactType)(0),                    // 0: plugnmeet.RoomArtifactType
+	(*RoomArtifactFileInfo)(nil),             // 1: plugnmeet.RoomArtifactFileInfo
+	(*RoomArtifactProviderJobInfo)(nil),      // 2: plugnmeet.RoomArtifactProviderJobInfo
+	(*RoomArtifactUserInfo)(nil),             // 3: plugnmeet.RoomArtifactUserInfo
+	(*RoomArtifactTokenUsage)(nil),           // 4: plugnmeet.RoomArtifactTokenUsage
+	(*RoomArtifactDurationUsage)(nil),        // 5: plugnmeet.RoomArtifactDurationUsage
+	(*RoomArtifactCharacterCountUsage)(nil),  // 6: plugnmeet.RoomArtifactCharacterCountUsage
+	(*RoomArtifactMetadata)(nil),             // 7: plugnmeet.RoomArtifactMetadata
+	(*RoomArtifactWebhookEvent)(nil),         // 8: plugnmeet.RoomArtifactWebhookEvent
+	(*AIAgentSessionSummary)(nil),            // 9: plugnmeet.AIAgentSessionSummary
+	(*AIAgentSummarySession)(nil),            // 10: plugnmeet.AIAgentSummarySession
+	(*AIAgentSummaryEvaluation)(nil),         // 11: plugnmeet.AIAgentSummaryEvaluation
+	(*AIAgentSummaryQuizEvaluation)(nil),     // 12: plugnmeet.AIAgentSummaryQuizEvaluation
+	(*AIAgentSummaryQuizQuestion)(nil),       // 13: plugnmeet.AIAgentSummaryQuizQuestion
+	(*AIAgentSummaryProgressEntry)(nil),      // 14: plugnmeet.AIAgentSummaryProgressEntry
+	(*AIAgentSummaryWorkspaceActivity)(nil),  // 15: plugnmeet.AIAgentSummaryWorkspaceActivity
+	(*AIAgentSummaryContinuation)(nil),       // 16: plugnmeet.AIAgentSummaryContinuation
+	(*AIAgentSummarySpeechEvaluation)(nil),   // 17: plugnmeet.AIAgentSummarySpeechEvaluation
+	(*AIAgentSummaryPronunciationIssue)(nil), // 18: plugnmeet.AIAgentSummaryPronunciationIssue
+	(*AIAgentSummarySpeechParticipant)(nil),  // 19: plugnmeet.AIAgentSummarySpeechParticipant
+	(*AIAgentSummarySpeechAttempt)(nil),      // 20: plugnmeet.AIAgentSummarySpeechAttempt
+	nil,                                      // 21: plugnmeet.RoomArtifactTokenUsage.BreakdownEntry
+	nil,                                      // 22: plugnmeet.RoomArtifactDurationUsage.BreakdownEntry
+	nil,                                      // 23: plugnmeet.RoomArtifactCharacterCountUsage.BreakdownEntry
+	nil,                                      // 24: plugnmeet.AIAgentSessionSummary.UsageEntry
+	nil,                                      // 25: plugnmeet.AIAgentSummaryWorkspaceActivity.ToolsUsedEntry
+	nil,                                      // 26: plugnmeet.AIAgentSummarySpeechEvaluation.VerdictCountsEntry
 }
 var file_plugnmeet_room_artifacts_proto_depIdxs = []int32{
-	17, // 0: plugnmeet.RoomArtifactTokenUsage.breakdown:type_name -> plugnmeet.RoomArtifactTokenUsage.BreakdownEntry
-	18, // 1: plugnmeet.RoomArtifactDurationUsage.breakdown:type_name -> plugnmeet.RoomArtifactDurationUsage.BreakdownEntry
-	19, // 2: plugnmeet.RoomArtifactCharacterCountUsage.breakdown:type_name -> plugnmeet.RoomArtifactCharacterCountUsage.BreakdownEntry
+	21, // 0: plugnmeet.RoomArtifactTokenUsage.breakdown:type_name -> plugnmeet.RoomArtifactTokenUsage.BreakdownEntry
+	22, // 1: plugnmeet.RoomArtifactDurationUsage.breakdown:type_name -> plugnmeet.RoomArtifactDurationUsage.BreakdownEntry
+	23, // 2: plugnmeet.RoomArtifactCharacterCountUsage.breakdown:type_name -> plugnmeet.RoomArtifactCharacterCountUsage.BreakdownEntry
 	3,  // 3: plugnmeet.RoomArtifactMetadata.user_info:type_name -> plugnmeet.RoomArtifactUserInfo
 	2,  // 4: plugnmeet.RoomArtifactMetadata.provider_job_info:type_name -> plugnmeet.RoomArtifactProviderJobInfo
 	1,  // 5: plugnmeet.RoomArtifactMetadata.file_info:type_name -> plugnmeet.RoomArtifactFileInfo
@@ -1661,16 +2084,22 @@ var file_plugnmeet_room_artifacts_proto_depIdxs = []int32{
 	14, // 15: plugnmeet.AIAgentSessionSummary.progress_log:type_name -> plugnmeet.AIAgentSummaryProgressEntry
 	15, // 16: plugnmeet.AIAgentSessionSummary.workspace_activity:type_name -> plugnmeet.AIAgentSummaryWorkspaceActivity
 	16, // 17: plugnmeet.AIAgentSessionSummary.continuation:type_name -> plugnmeet.AIAgentSummaryContinuation
-	20, // 18: plugnmeet.AIAgentSessionSummary.usage:type_name -> plugnmeet.AIAgentSessionSummary.UsageEntry
+	24, // 18: plugnmeet.AIAgentSessionSummary.usage:type_name -> plugnmeet.AIAgentSessionSummary.UsageEntry
 	5,  // 19: plugnmeet.AIAgentSessionSummary.avatar_usage:type_name -> plugnmeet.RoomArtifactDurationUsage
-	13, // 20: plugnmeet.AIAgentSummaryQuizEvaluation.questions:type_name -> plugnmeet.AIAgentSummaryQuizQuestion
-	21, // 21: plugnmeet.AIAgentSummaryWorkspaceActivity.tools_used:type_name -> plugnmeet.AIAgentSummaryWorkspaceActivity.ToolsUsedEntry
-	4,  // 22: plugnmeet.AIAgentSessionSummary.UsageEntry.value:type_name -> plugnmeet.RoomArtifactTokenUsage
-	23, // [23:23] is the sub-list for method output_type
-	23, // [23:23] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	17, // 20: plugnmeet.AIAgentSessionSummary.speech_evaluation:type_name -> plugnmeet.AIAgentSummarySpeechEvaluation
+	13, // 21: plugnmeet.AIAgentSummaryQuizEvaluation.questions:type_name -> plugnmeet.AIAgentSummaryQuizQuestion
+	25, // 22: plugnmeet.AIAgentSummaryWorkspaceActivity.tools_used:type_name -> plugnmeet.AIAgentSummaryWorkspaceActivity.ToolsUsedEntry
+	26, // 23: plugnmeet.AIAgentSummarySpeechEvaluation.verdict_counts:type_name -> plugnmeet.AIAgentSummarySpeechEvaluation.VerdictCountsEntry
+	18, // 24: plugnmeet.AIAgentSummarySpeechEvaluation.recurring_issues:type_name -> plugnmeet.AIAgentSummaryPronunciationIssue
+	19, // 25: plugnmeet.AIAgentSummarySpeechEvaluation.participants:type_name -> plugnmeet.AIAgentSummarySpeechParticipant
+	20, // 26: plugnmeet.AIAgentSummarySpeechEvaluation.attempts:type_name -> plugnmeet.AIAgentSummarySpeechAttempt
+	18, // 27: plugnmeet.AIAgentSummarySpeechAttempt.pronunciation_issues:type_name -> plugnmeet.AIAgentSummaryPronunciationIssue
+	4,  // 28: plugnmeet.AIAgentSessionSummary.UsageEntry.value:type_name -> plugnmeet.RoomArtifactTokenUsage
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_plugnmeet_room_artifacts_proto_init() }
@@ -1689,13 +2118,15 @@ func file_plugnmeet_room_artifacts_proto_init() {
 	}
 	file_plugnmeet_room_artifacts_proto_msgTypes[8].OneofWrappers = []any{}
 	file_plugnmeet_room_artifacts_proto_msgTypes[13].OneofWrappers = []any{}
+	file_plugnmeet_room_artifacts_proto_msgTypes[18].OneofWrappers = []any{}
+	file_plugnmeet_room_artifacts_proto_msgTypes[19].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plugnmeet_room_artifacts_proto_rawDesc), len(file_plugnmeet_room_artifacts_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   21,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
