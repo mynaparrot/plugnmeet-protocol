@@ -46,7 +46,7 @@ jobs:
           PUBLISH_TAG="latest" # Default tag for full releases
 
           if [ ! ${{ steps.release.outputs.release_created }} ]; then
-            pnpm version prerelease --no-commit-hooks --no-git-tag-version
+            pnpm version prerelease --preid=beta --no-commit-hooks --no-git-tag-version
             # push changes
             git config user.name github-actions
             git config user.email github-actions@github.com
