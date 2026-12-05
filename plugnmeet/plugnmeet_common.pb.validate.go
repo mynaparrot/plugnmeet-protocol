@@ -464,6 +464,18 @@ func (m *NotifyEventRoom) validate(all bool) error {
 		// no validation rules for NumParticipants
 	}
 
+	if m.IsBreakoutRoom != nil {
+		// no validation rules for IsBreakoutRoom
+	}
+
+	if m.ParentRoomId != nil {
+		// no validation rules for ParentRoomId
+	}
+
+	if m.ParentRoomSid != nil {
+		// no validation rules for ParentRoomSid
+	}
+
 	if len(errors) > 0 {
 		return NotifyEventRoomMultiError(errors)
 	}

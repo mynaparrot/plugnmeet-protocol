@@ -18,6 +18,11 @@ enum RoomArtifactType {
   CHAT_TRANSLATION_USAGE = 7;
   AI_TEXT_CHAT_INTERACTION_USAGE = 8;
   AI_TEXT_CHAT_SUMMARIZATION_USAGE = 9;
+
+  AI_AGENT_USAGE = 10;
+  AI_AGENT_SESSION_SUMMARY = 11;
+  AI_AGENT_TRANSCRIPT = 12;
+  AI_AGENT_AVATAR_USAGE = 13;
 }
 
 // FileInfo contains details about a generated file artifact.
@@ -37,6 +42,9 @@ message RoomArtifactProviderJobInfo {
 message RoomArtifactUserInfo {
   string user_id = 1;
   optional string name = 2;
+  optional string ex_user_id = 3;
+  // extra_data carries the user's custom metadata as a JSON object.
+  optional string extra_data = 4;
 }
 
 message RoomArtifactTokenUsage {
@@ -97,4 +105,130 @@ message RoomArtifactWebhookEvent {
   RoomArtifactType type = 1;
   string artifact_id = 2;
   RoomArtifactMetadata metadata = 3;
+}
+
+// AI agent session summary contract for the AI_AGENT_SESSION_SUMMARY artifact.
+message AIAgentSessionSummary {
+  // summary_source is "llm" when a model refined the summary, "local_fallback"
+  // when it was derived from telemetry only.
+  string summary_source = 1;
+  string generated_at = 2;
+  // the learner of the 1-on-1 session; always present
+  RoomArtifactUserInfo user_info = 3;
+  AIAgentSummarySession session = 4;
+  AIAgentSummaryEvaluation evaluation = 5;
+  AIAgentSummaryQuizEvaluation quiz_evaluation = 6;
+  repeated AIAgentSummaryProgressEntry progress_log = 7;
+  AIAgentSummaryWorkspaceActivity workspace_activity = 8;
+  AIAgentSummaryContinuation continuation = 9;
+  string narrative_summary = 10;
+  // usage is keyed by role: "session", "delegation", "summary", "speech_eval" or "vision".
+  map<string, RoomArtifactTokenUsage> usage = 11;
+  // avatar_usage records the realtime video avatar duration and cost when an avatar was used.
+  optional RoomArtifactDurationUsage avatar_usage = 12;
+  // Optional pronunciation and speech evaluation scorecard populated when
+  // evaluate_speech ran during the session (omitted for non-speech-eval sessions).
+  optional AIAgentSummarySpeechEvaluation speech_evaluation = 13;
+}
+
+message AIAgentSummarySession {
+  string room_id = 1;
+  string room_sid = 2;
+  string session_id = 3;
+  string agent_display_name = 4;
+  string topic = 5;
+  repeated string allowed_subtopics = 6;
+  int64 started_at = 7;
+  int64 ended_at = 8;
+  int64 duration_seconds = 9;
+  string end_reason = 10;
+  int32 off_topic_redirects_count = 11;
+  int32 turns_count = 12;
+}
+
+message AIAgentSummaryEvaluation {
+  int32 overall_score = 1;
+  string mastery_level = 2;
+  string participation_level = 3;
+  repeated string concepts_mastered = 4;
+  repeated string concepts_practiced = 5;
+  repeated string struggled_with = 6;
+  repeated string vocabulary_or_key_terms = 7;
+  string rubric_notes = 8;
+}
+
+message AIAgentSummaryQuizEvaluation {
+  int32 total_quizzes = 1;
+  int32 total_responses = 2;
+  int32 correct_responses = 3;
+  int32 accuracy_percent = 4;
+  repeated AIAgentSummaryQuizQuestion questions = 5;
+}
+
+message AIAgentSummaryQuizQuestion {
+  string poll_id = 1;
+  string question = 2;
+  string correct_option = 3;
+  uint64 total_votes = 4;
+  uint64 correct_votes = 5;
+  bool passed = 6;
+}
+
+message AIAgentSummaryProgressEntry {
+  string concept = 1;
+  string status = 2;
+  optional string notes = 3;
+}
+
+message AIAgentSummaryWorkspaceActivity {
+  map<string, int32> tools_used = 1;
+  bool whiteboard_used = 2;
+  bool notepad_used = 3;
+}
+
+message AIAgentSummaryContinuation {
+  string next_session_focus = 1;
+  string recommended_warm_up = 2;
+  repeated string unfinished_subtopics = 3;
+  string previous_session_context_prompt = 4;
+}
+
+message AIAgentSummarySpeechEvaluation {
+  int32 total_evaluations = 1;
+  int32 average_pronunciation_score = 2;
+  string overall_verdict = 3;
+  repeated string languages = 4;
+  map<string, int32> verdict_counts = 5;
+  repeated AIAgentSummaryPronunciationIssue recurring_issues = 6;
+  repeated AIAgentSummarySpeechParticipant participants = 7;
+  repeated AIAgentSummarySpeechAttempt attempts = 8;
+}
+
+message AIAgentSummaryPronunciationIssue {
+  string segment = 1;
+  string heard = 2;
+  string expected = 3;
+  string tip = 4;
+  int32 occurrences = 5;
+}
+
+message AIAgentSummarySpeechParticipant {
+  string user_id = 1;
+  optional string name = 2;
+  int32 evaluations_count = 3;
+  int32 average_pronunciation_score = 4;
+  string overall_verdict = 5;
+}
+
+message AIAgentSummarySpeechAttempt {
+  string user_id = 1;
+  optional string name = 2;
+  string language = 3;
+  string expected_text = 4;
+  string phonetic_heard = 5;
+  string intended_text = 6;
+  int32 pronunciation_score = 7;
+  string verdict = 8;
+  repeated AIAgentSummaryPronunciationIssue pronunciation_issues = 9;
+  repeated string grammar_issues = 10;
 }

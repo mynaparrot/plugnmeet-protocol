@@ -567,6 +567,10 @@ func (m *RoomEndRes) validate(all bool) error {
 
 	// no validation rules for StatusCode
 
+	if m.MsgKey != nil {
+		// no validation rules for MsgKey
+	}
+
 	if len(errors) > 0 {
 		return RoomEndResMultiError(errors)
 	}
@@ -776,6 +780,10 @@ func (m *IsRoomActiveRes) validate(all bool) error {
 
 	// no validation rules for IsActive
 
+	if m.MsgKey != nil {
+		// no validation rules for MsgKey
+	}
+
 	if len(errors) > 0 {
 		return IsRoomActiveResMultiError(errors)
 	}
@@ -902,6 +910,40 @@ func (m *ActiveRoomWithParticipant) validate(all bool) error {
 			if err := v.Validate(); err != nil {
 				return ActiveRoomWithParticipantValidationError{
 					field:  fmt.Sprintf("ParticipantsInfo[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	for idx, item := range m.GetBreakoutRooms() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, ActiveRoomWithParticipantValidationError{
+						field:  fmt.Sprintf("BreakoutRooms[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, ActiveRoomWithParticipantValidationError{
+						field:  fmt.Sprintf("BreakoutRooms[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return ActiveRoomWithParticipantValidationError{
+					field:  fmt.Sprintf("BreakoutRooms[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
 				}
@@ -1080,6 +1122,10 @@ func (m *GetActiveRoomInfoRes) validate(all bool) error {
 		}
 	}
 
+	if m.MsgKey != nil {
+		// no validation rules for MsgKey
+	}
+
 	if len(errors) > 0 {
 		return GetActiveRoomInfoResMultiError(errors)
 	}
@@ -1220,6 +1266,10 @@ func (m *GetActiveRoomsInfoRes) validate(all bool) error {
 			}
 		}
 
+	}
+
+	if m.MsgKey != nil {
+		// no validation rules for MsgKey
 	}
 
 	if len(errors) > 0 {
@@ -1728,6 +1778,10 @@ func (m *FetchPastRoomsRes) validate(all bool) error {
 		}
 	}
 
+	if m.MsgKey != nil {
+		// no validation rules for MsgKey
+	}
+
 	if len(errors) > 0 {
 		return FetchPastRoomsResMultiError(errors)
 	}
@@ -1838,6 +1892,14 @@ func (m *GetClientFilesRes) validate(all bool) error {
 
 	if m.StaticAssetsPath != nil {
 		// no validation rules for StaticAssetsPath
+	}
+
+	if m.MsgKey != nil {
+		// no validation rules for MsgKey
+	}
+
+	if m.ServerUrl != nil {
+		// no validation rules for ServerUrl
 	}
 
 	if len(errors) > 0 {

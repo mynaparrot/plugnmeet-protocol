@@ -44,6 +44,7 @@ message RoomEndRes {
   bool status = 1;
   string msg = 2;
   StatusCode status_code = 3;
+  optional string msg_key = 4;
 }
 
 message IsRoomActiveReq {
@@ -55,11 +56,13 @@ message IsRoomActiveRes {
   string msg = 2;
   StatusCode status_code = 3;
   bool is_active = 4;
+  optional string msg_key = 5;
 }
 
 message ActiveRoomWithParticipant {
   optional ActiveRoomInfo room_info = 3;
   repeated livekit.ParticipantInfo participants_info = 4;
+  repeated ActiveRoomWithParticipant breakout_rooms = 5;
 }
 
 message GetActiveRoomInfoRes {
@@ -67,6 +70,7 @@ message GetActiveRoomInfoRes {
   string msg = 2;
   StatusCode status_code = 3;
   ActiveRoomWithParticipant room = 4;
+  optional string msg_key = 5;
 }
 
 message GetActiveRoomsInfoRes {
@@ -74,6 +78,7 @@ message GetActiveRoomsInfoRes {
   string msg = 2;
   StatusCode status_code = 3;
   repeated ActiveRoomWithParticipant rooms = 4;
+  optional string msg_key = 5;
 }
 
 message PastRoomInfo {
@@ -107,6 +112,7 @@ message FetchPastRoomsRes{
   string msg = 2;
   StatusCode status_code = 3;
   FetchPastRoomsResult result = 4;
+  optional string msg_key = 5;
 }
 
 message GetClientFilesRes {
@@ -118,6 +124,8 @@ message GetClientFilesRes {
   repeated string css_files = 6;
   repeated string js_files = 7;
   optional string static_assets_path = 8;
+  optional string msg_key = 9;
+  optional string server_url = 10;
 }
 
 message BroadcastToRoomReq {
