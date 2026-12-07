@@ -986,7 +986,7 @@ var File_plugnmeet_breakout_room_proto protoreflect.FileDescriptor
 
 const file_plugnmeet_breakout_room_proto_rawDesc = "" +
 	"\n" +
-	"\x1dplugnmeet_breakout_room.proto\x12\tplugnmeet\x1a\x1bbuf/validate/validate.proto\"\x89\x05\n" +
+	"\x1dplugnmeet_breakout_room.proto\x12\tplugnmeet\x1a\x1bbuf/validate/validate.proto\"\xff\x04\n" +
 	"\x16CreateBreakoutRoomsReq\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12*\n" +
 	"\x11requested_user_id\x18\x02 \x01(\tR\x0frequestedUserId\x12\x1a\n" +
@@ -1000,12 +1000,12 @@ const file_plugnmeet_breakout_room_proto_rawDesc = "" +
 	"\rshare_notepad\x18\b \x01(\bR\fshareNotepad\x128\n" +
 	"\x19allow_return_to_main_room\x18\t \x01(\bR\x15allowReturnToMainRoom\x12*\n" +
 	"\x11allow_self_select\x18\v \x01(\bR\x0fallowSelfSelect\x12&\n" +
-	"\x0fenable_ai_agent\x18\f \x01(\bR\renableAiAgent\x127\n" +
-	"\x10ai_agent_context\x18\r \x01(\tB\b\xbaH\x05r\x03\x18\xd0\x0fH\x03R\x0eaiAgentContext\x88\x01\x01B\x0e\n" +
+	"\x0fenable_ai_agent\x18\f \x01(\bR\renableAiAgent\x12-\n" +
+	"\x10ai_agent_context\x18\r \x01(\tH\x03R\x0eaiAgentContext\x88\x01\x01B\x0e\n" +
 	"\f_welcome_msgB\x13\n" +
 	"\x11_whiteboard_shareB\r\n" +
 	"\v_poll_shareB\x13\n" +
-	"\x11_ai_agent_context\"\xf0\x02\n" +
+	"\x11_ai_agent_context\"\xe6\x02\n" +
 	"\fBreakoutRoom\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
@@ -1013,8 +1013,8 @@ const file_plugnmeet_breakout_room_proto_rawDesc = "" +
 	"\astarted\x18\x04 \x01(\bR\astarted\x12\x18\n" +
 	"\acreated\x18\x05 \x01(\x04R\acreated\x121\n" +
 	"\x05users\x18\x06 \x03(\v2\x1b.plugnmeet.BreakoutRoomUserR\x05users\x12\x19\n" +
-	"\broom_sid\x18\a \x01(\tR\aroomSid\x127\n" +
-	"\x10ai_agent_context\x18\b \x01(\tB\b\xbaH\x05r\x03\x18\xd0\x0fH\x00R\x0eaiAgentContext\x88\x01\x01\x12&\n" +
+	"\broom_sid\x18\a \x01(\tR\aroomSid\x12-\n" +
+	"\x10ai_agent_context\x18\b \x01(\tH\x00R\x0eaiAgentContext\x88\x01\x01\x12&\n" +
 	"\x0fenable_ai_agent\x18\t \x01(\bR\renableAiAgent\x12&\n" +
 	"\x0fai_agent_joined\x18\n" +
 	" \x01(\bR\raiAgentJoinedB\x13\n" +

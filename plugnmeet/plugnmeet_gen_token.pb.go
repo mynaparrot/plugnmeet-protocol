@@ -841,7 +841,7 @@ const file_plugnmeet_gen_token_proto_rawDesc = "" +
 	"\bposition\x18\x01 \x01(\rB\a\xbaH\x04*\x02\b\x00R\bposition\x12,\n" +
 	"\rtotal_waiting\x18\x02 \x01(\rB\a\xbaH\x04*\x02\b\x00R\ftotalWaiting\x12=\n" +
 	"\x16estimated_wait_seconds\x18\x03 \x01(\x04B\a\xbaH\x042\x02\b\x00R\x14estimatedWaitSeconds\x123\n" +
-	"\x11estimated_turn_at\x18\x04 \x01(\x03B\a\xbaH\x04\"\x02\b\x00R\x0festimatedTurnAt\"\xd3\a\n" +
+	"\x11estimated_turn_at\x18\x04 \x01(\x03B\a\xbaH\x04\"\x02\b\x00R\x0festimatedTurnAt\"\xc9\a\n" +
 	"\fUserMetadata\x12.\n" +
 	"\vprofile_pic\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x88\x01\x01H\x00R\n" +
 	"profilePic\x88\x01\x01\x12\x19\n" +
@@ -860,8 +860,8 @@ const file_plugnmeet_gen_token_proto_rawDesc = "" +
 	"extra_data\x18\n" +
 	" \x03(\v2&.plugnmeet.UserMetadata.ExtraDataEntryR\textraData\x12!\n" +
 	"\n" +
-	"ex_user_id\x18\v \x01(\tH\x04R\bexUserId\x88\x01\x01\x12G\n" +
-	"\x18previous_session_context\x18\f \x01(\tB\b\xbaH\x05r\x03\x18\xd0\x0fH\x05R\x16previousSessionContext\x88\x01\x01\x12N\n" +
+	"ex_user_id\x18\v \x01(\tH\x04R\bexUserId\x88\x01\x01\x12=\n" +
+	"\x18previous_session_context\x18\f \x01(\tH\x05R\x16previousSessionContext\x88\x01\x01\x12N\n" +
 	"\x12waiting_queue_info\x18\r \x01(\v2\x1b.plugnmeet.WaitingQueueInfoH\x06R\x10waitingQueueInfo\x88\x01\x01\x1a<\n" +
 	"\x0eExtraDataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +

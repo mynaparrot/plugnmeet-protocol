@@ -60,7 +60,7 @@ message UserMetadata {
   map<string,string> extra_data = 10;
   // if remain empty then will use value from user_id
   optional string ex_user_id = 11;
-  optional string previous_session_context = 12 [(buf.validate.field).string.max_len = 2000];
+  optional string previous_session_context = 12;
   // This field is managed by the server and cannot be set by clients.
   optional WaitingQueueInfo waiting_queue_info = 13;
   // Next ID: 14

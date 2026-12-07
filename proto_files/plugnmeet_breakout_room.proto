@@ -18,7 +18,7 @@ message CreateBreakoutRoomsReq {
   bool allow_return_to_main_room = 9;
   bool allow_self_select = 11;
   bool enable_ai_agent = 12;
-  optional string ai_agent_context = 13 [(buf.validate.field).string.max_len = 2000];
+  optional string ai_agent_context = 13;
 }
 
 message BreakoutRoom {
@@ -29,7 +29,7 @@ message BreakoutRoom {
   uint64 created = 5;
   repeated BreakoutRoomUser users = 6;
   string room_sid = 7;
-  optional string ai_agent_context = 8 [(buf.validate.field).string.max_len = 2000];
+  optional string ai_agent_context = 8;
   bool enable_ai_agent = 9;
   bool ai_agent_joined = 10;
 }

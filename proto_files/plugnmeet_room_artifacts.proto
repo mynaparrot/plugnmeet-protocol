@@ -129,6 +129,7 @@ message AIAgentSessionSummary {
   // Optional pronunciation and speech evaluation scorecard populated when
   // evaluate_speech ran during the session (omitted for non-speech-eval sessions).
   optional AIAgentSummarySpeechEvaluation speech_evaluation = 13;
+  optional string transcript_artifact_id = 14;
 }
 
 message AIAgentSummarySession {
@@ -187,10 +188,34 @@ message AIAgentSummaryWorkspaceActivity {
 }
 
 message AIAgentSummaryContinuation {
-  string next_session_focus = 1;
-  string recommended_warm_up = 2;
-  repeated string unfinished_subtopics = 3;
-  string previous_session_context_prompt = 4;
+  repeated string what_was_covered = 1;
+  repeated AIAgentSummaryActivity completed_activities = 2;
+  string last_completed_activity = 3;
+  string active_activity_at_stop = 4;
+  string exact_stopping_point = 5;
+  repeated string open_questions_or_loops = 6;
+  repeated string unfinished_subtopics = 7;
+  string next_session_focus = 8;
+  string recommended_warm_up = 9;
+  string next_concrete_action = 10;
+  repeated string next_step_success_criteria = 11;
+  repeated AIAgentSummaryNextStep next_session_plan = 12;
+  string previous_session_context_prompt = 13;
+}
+
+message AIAgentSummaryActivity {
+  string title = 1;
+  string surface = 2;
+  string what_agent_did = 3;
+  string what_participant_did = 4;
+  string outcome = 5;
+}
+
+message AIAgentSummaryNextStep {
+  int32 order = 1;
+  string objective = 2;
+  string activity = 3;
+  string success_criteria = 4;
 }
 
 message AIAgentSummarySpeechEvaluation {
@@ -231,4 +256,23 @@ message AIAgentSummarySpeechAttempt {
   string verdict = 8;
   repeated AIAgentSummaryPronunciationIssue pronunciation_issues = 9;
   repeated string grammar_issues = 10;
+}
+
+// AI agent transcript contract for the AI_AGENT_TRANSCRIPT artifact.
+message AIAgentTranscript {
+  string generated_at = 1;
+  optional string summary_artifact_id = 2;
+  // the learner of the 1-on-1 session; always present
+  RoomArtifactUserInfo user_info = 3;
+  AIAgentSummarySession session = 4;
+  bool is_truncated = 5;
+  repeated AIAgentTranscriptEntry entries = 6;
+}
+
+message AIAgentTranscriptEntry {
+  uint32 sequence = 1;
+  int64 timestamp = 2;
+  string role = 3;
+  string text = 4;
+  optional string tool_name = 5;
 }
