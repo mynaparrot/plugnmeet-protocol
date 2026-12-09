@@ -148,6 +148,20 @@ message ChangeSharedNotepadStatusReq {
   bool is_active = 2;
 }
 
+enum NotepadExportFormat {
+  NOTEPAD_EXPORT_FORMAT_UNKNOWN = 0;
+  NOTEPAD_EXPORT_FORMAT_PDF = 1;
+  NOTEPAD_EXPORT_FORMAT_DOCX = 2;
+}
+
+// NotepadExportReq carries the notepad HTML fragment rendered by the client;
+// the server sanitizes it and converts it into the requested format.
+message NotepadExportReq {
+  NotepadExportFormat format = 1;
+  string html = 2;
+  string file_name = 3;
+}
+
 message ApproveWaitingUsersReq {
   string room_id = 1;
   string user_id = 2;
