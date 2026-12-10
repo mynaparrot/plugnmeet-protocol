@@ -1078,7 +1078,7 @@ type InsightsAIAgentFeatures struct {
 	// external knowledge & external MCP servers
 	AllowWebFetch            bool                                `protobuf:"varint,25,opt,name=allow_web_fetch,json=allowWebFetch,proto3" json:"allow_web_fetch,omitempty"` // default false
 	AllowedKnowledgeUrls     []string                            `protobuf:"bytes,26,rep,name=allowed_knowledge_urls,json=allowedKnowledgeUrls,proto3" json:"allowed_knowledge_urls,omitempty"`
-	KnowledgeCacheTtlSeconds uint32                              `protobuf:"varint,27,opt,name=knowledge_cache_ttl_seconds,json=knowledgeCacheTtlSeconds,proto3" json:"knowledge_cache_ttl_seconds,omitempty"` // default 3600, range 60..86400
+	KnowledgeCacheTtlSeconds uint32                              `protobuf:"varint,27,opt,name=knowledge_cache_ttl_seconds,json=knowledgeCacheTtlSeconds,proto3" json:"knowledge_cache_ttl_seconds,omitempty"` // default 86400, minimum 60, longer values are allowed
 	McpServers               map[string]*ExternalMCPServerConfig `protobuf:"bytes,28,rep,name=mcp_servers,json=mcpServers,proto3" json:"mcp_servers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// cost & duration caps
 	MaxSessionSeconds uint32 `protobuf:"varint,29,opt,name=max_session_seconds,json=maxSessionSeconds,proto3" json:"max_session_seconds,omitempty"`

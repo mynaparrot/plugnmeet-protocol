@@ -222,7 +222,7 @@ message InsightsAIAgentFeatures {
   // external knowledge & external MCP servers
   bool allow_web_fetch = 25; // default false
   repeated string allowed_knowledge_urls = 26 [(buf.validate.field).repeated.max_items = 32];
-  uint32 knowledge_cache_ttl_seconds = 27; // default 3600, range 60..86400
+  uint32 knowledge_cache_ttl_seconds = 27; // default 86400, minimum 60, longer values are allowed
   map<string, ExternalMCPServerConfig> mcp_servers = 28 [(buf.validate.field).map = {
     max_pairs: 2,
     keys: {string: {min_len: 1, max_len: 64}}
