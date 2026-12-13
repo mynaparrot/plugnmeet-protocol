@@ -1475,7 +1475,7 @@ const file_plugnmeet_create_room_insights_proto_rawDesc = "" +
 	"minQuizzes\x127\n" +
 	"\x13min_notepad_entries\x18\x03 \x01(\rB\a\xbaH\x04*\x02\x18\x14R\x11minNotepadEntries\x12C\n" +
 	"\x19min_participant_exercises\x18\x04 \x01(\rB\a\xbaH\x04*\x02\x18\x14R\x17minParticipantExercises\x129\n" +
-	"\x13required_milestones\x18\x05 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10\x10R\x12requiredMilestones\"\x93\x11\n" +
+	"\x13required_milestones\x18\x05 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10\x10R\x12requiredMilestones\"\x91\x11\n" +
 	"\x17InsightsAIAgentFeatures\x12\x19\n" +
 	"\bis_allow\x18\x01 \x01(\bR\aisAllow\x12@\n" +
 	"\fsession_mode\x18\x02 \x01(\x0e2\x1d.plugnmeet.AIAgentSessionModeR\vsessionMode\x12X\n" +
@@ -1512,9 +1512,8 @@ const file_plugnmeet_create_room_insights_proto_rawDesc = "" +
 	"\x1bknowledge_cache_ttl_seconds\x18\x1b \x01(\rR\x18knowledgeCacheTtlSeconds\x12e\n" +
 	"\vmcp_servers\x18\x1c \x03(\v22.plugnmeet.InsightsAIAgentFeatures.McpServersEntryB\x10\xbaH\r\x9a\x01\n" +
 	"\x10\x02\"\x06r\x04\x10\x01\x18@R\n" +
-	"mcpServers\x12:\n" +
-	"\x13max_session_seconds\x18\x1d \x01(\rB\n" +
-	"\xbaH\a*\x05\x18\xa08(<R\x11maxSessionSeconds\x124\n" +
+	"mcpServers\x128\n" +
+	"\x13max_session_seconds\x18\x1d \x01(\rB\b\xbaH\x05*\x03\x18\xa08R\x11maxSessionSeconds\x124\n" +
 	"\x11max_audio_minutes\x18\x1e \x01(\rB\b\xbaH\x05*\x03\x18\xf0\x01R\x0fmaxAudioMinutes\x12V\n" +
 	"\x0fcustom_provider\x18\x1f \x01(\v2(.plugnmeet.InsightsAIAgentCustomProviderH\tR\x0ecustomProvider\x88\x01\x01\x12&\n" +
 	"\n" +

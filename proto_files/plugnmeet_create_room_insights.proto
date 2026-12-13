@@ -229,7 +229,7 @@ message InsightsAIAgentFeatures {
   }];
 
   // cost & duration caps
-  uint32 max_session_seconds = 29 [(buf.validate.field).uint32 = {gte: 60, lte: 7200}];
+  uint32 max_session_seconds = 29 [(buf.validate.field).uint32.lte = 7200];
   uint32 max_audio_minutes = 30 [(buf.validate.field).uint32.lte = 240]; // 0 = server default
 
   // Optional host-supplied provider credentials and endpoint overrides.
