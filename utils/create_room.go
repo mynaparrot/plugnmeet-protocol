@@ -232,17 +232,13 @@ func SetDefaultRoomSettings(s *RoomDefaultSettings, r *plugnmeet.CreateRoomReq) 
 		r.EmptyTimeout = &et
 	}
 
-	// at present, we will allow max 16 rooms
+	// at present, we will allow max 16 rooms.
 	maxNum := BreakoutRoomMaxCap
-	if s.MaxNumBreakoutRooms != nil && *s.MaxNumBreakoutRooms > 0 {
-		if *s.MaxNumBreakoutRooms > maxNum {
-			*s.MaxNumBreakoutRooms = maxNum
-		}
-	} else {
-		s.MaxNumBreakoutRooms = &maxNum
+	if s.MaxNumBreakoutRooms != nil && *s.MaxNumBreakoutRooms > 0 && *s.MaxNumBreakoutRooms < maxNum {
+		maxNum = *s.MaxNumBreakoutRooms
 	}
 
-	if r.Metadata.RoomFeatures.BreakoutRoomFeatures.AllowedNumberRooms > *s.MaxNumBreakoutRooms {
-		r.Metadata.RoomFeatures.BreakoutRoomFeatures.AllowedNumberRooms = *s.MaxNumBreakoutRooms
+	if r.Metadata.RoomFeatures.BreakoutRoomFeatures.AllowedNumberRooms > maxNum {
+		r.Metadata.RoomFeatures.BreakoutRoomFeatures.AllowedNumberRooms = maxNum
 	}
 }

@@ -1,6 +1,8 @@
 package utils
 
 import (
+	"reflect"
+	"sync"
 	"testing"
 
 	"github.com/mynaparrot/plugnmeet-protocol/plugnmeet"
@@ -337,5 +339,169 @@ func TestMergeRoomFeaturesKeepsExplicitOptionalFalse(t *testing.T) {
 	}
 	if rf.AllowReactions == nil || *rf.AllowReactions {
 		t.Fatalf("explicit AllowReactions=false should be preserved")
+	}
+}
+
+// newRoomDefaultSettings builds shared default settings with every field populated,
+// independently of any previously built instance.
+func newRoomDefaultSettings(maxNumBreakoutRooms *uint32) *RoomDefaultSettings {
+	maxParticipants := uint32(100)
+	maxDuration := uint64(7200)
+	maxPreloadedWhiteboardFileSize := "30"
+	maxPreloadedWhiteboardFileSizeByte := uint64(30 * 1024 * 1024)
+
+	return &RoomDefaultSettings{
+		MaxParticipants:                    &maxParticipants,
+		MaxDuration:                        &maxDuration,
+		MaxNumBreakoutRooms:                maxNumBreakoutRooms,
+		MaxPreloadedWhiteboardFileSize:     &maxPreloadedWhiteboardFileSize,
+		MaxPreloadedWhiteboardFileSizeByte: &maxPreloadedWhiteboardFileSizeByte,
+	}
+}
+
+// newRoomCreateReq builds a request with the given breakout room limit.
+func newRoomCreateReq(allowedNumberRooms uint32) *plugnmeet.CreateRoomReq {
+	return &plugnmeet.CreateRoomReq{
+		Metadata: &plugnmeet.RoomMetadata{
+			RoomFeatures: &plugnmeet.RoomCreateFeatures{
+				BreakoutRoomFeatures: &plugnmeet.BreakoutRoomFeatures{
+					IsAllow:            true,
+					AllowedNumberRooms: allowedNumberRooms,
+				},
+			},
+		},
+	}
+}
+
+func cloneUint32Ptr(v *uint32) *uint32 {
+	if v == nil {
+		return nil
+	}
+	c := *v
+	return &c
+}
+
+func TestSetDefaultRoomSettingsBreakoutRoomLimit(t *testing.T) {
+	zero := uint32(0)
+	belowCap := uint32(5)
+	atCap := BreakoutRoomMaxCap
+	aboveCap := uint32(BreakoutRoomMaxCap + 8)
+
+	tests := []struct {
+		name              string
+		maxNumBreakout    *uint32
+		requestedRooms    uint32
+		wantAllowedNumber uint32
+	}{
+		{
+			name:              "nil setting falls back to cap",
+			maxNumBreakout:    nil,
+			requestedRooms:    100,
+			wantAllowedNumber: BreakoutRoomMaxCap,
+		},
+		{
+			name:              "zero setting falls back to cap",
+			maxNumBreakout:    &zero,
+			requestedRooms:    100,
+			wantAllowedNumber: BreakoutRoomMaxCap,
+		},
+		{
+			name:              "below cap uses configured value",
+			maxNumBreakout:    &belowCap,
+			requestedRooms:    100,
+			wantAllowedNumber: belowCap,
+		},
+		{
+			name:              "below cap keeps smaller request",
+			maxNumBreakout:    &belowCap,
+			requestedRooms:    3,
+			wantAllowedNumber: 3,
+		},
+		{
+			name:              "at cap keeps cap",
+			maxNumBreakout:    &atCap,
+			requestedRooms:    100,
+			wantAllowedNumber: BreakoutRoomMaxCap,
+		},
+		{
+			name:              "above cap clamps request to cap",
+			maxNumBreakout:    &aboveCap,
+			requestedRooms:    100,
+			wantAllowedNumber: BreakoutRoomMaxCap,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			// the snapshot owns its own copy, so a mutation of s cannot hide behind a shared pointer
+			s := newRoomDefaultSettings(cloneUint32Ptr(tc.maxNumBreakout))
+			settingsBefore := newRoomDefaultSettings(cloneUint32Ptr(tc.maxNumBreakout))
+			maxNumBefore := s.MaxNumBreakoutRooms
+
+			for i := 0; i < 3; i++ {
+				r := newRoomCreateReq(tc.requestedRooms)
+				SetDefaultRoomSettings(s, r)
+
+				if got := r.Metadata.RoomFeatures.BreakoutRoomFeatures.AllowedNumberRooms; got != tc.wantAllowedNumber {
+					t.Fatalf("call %d: AllowedNumberRooms = %d, want %d", i, got, tc.wantAllowedNumber)
+				}
+				if s.MaxNumBreakoutRooms != maxNumBefore {
+					t.Fatalf("call %d: shared settings MaxNumBreakoutRooms was re-pointed", i)
+				}
+				if !reflect.DeepEqual(settingsBefore, s) {
+					t.Fatalf("call %d: shared settings changed: got %+v, want %+v", i, s, settingsBefore)
+				}
+			}
+		})
+	}
+}
+
+func TestSetDefaultRoomSettingsNilSettings(t *testing.T) {
+	r := newRoomCreateReq(100)
+
+	SetDefaultRoomSettings(nil, r)
+
+	if got := r.Metadata.RoomFeatures.BreakoutRoomFeatures.AllowedNumberRooms; got != 100 {
+		t.Fatalf("AllowedNumberRooms = %d, want unchanged 100", got)
+	}
+	if r.MaxParticipants != nil {
+		t.Fatalf("MaxParticipants should stay nil without default settings")
+	}
+}
+
+func TestSetDefaultRoomSettingsConcurrentSharedSettings(t *testing.T) {
+	maxNum := uint32(BreakoutRoomMaxCap + 8)
+	s := newRoomDefaultSettings(&maxNum)
+	settingsBefore := newRoomDefaultSettings(cloneUint32Ptr(&maxNum))
+
+	const workers = 32
+	requests := make([]*plugnmeet.CreateRoomReq, workers)
+	for i := range requests {
+		requests[i] = newRoomCreateReq(100)
+	}
+
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for _, r := range requests {
+		go func(r *plugnmeet.CreateRoomReq) {
+			defer wg.Done()
+			SetDefaultRoomSettings(s, r)
+		}(r)
+	}
+	wg.Wait()
+
+	for i, r := range requests {
+		if got := r.Metadata.RoomFeatures.BreakoutRoomFeatures.AllowedNumberRooms; got != BreakoutRoomMaxCap {
+			t.Fatalf("request %d: AllowedNumberRooms = %d, want %d", i, got, BreakoutRoomMaxCap)
+		}
+		if r.EmptyTimeout == nil || *r.EmptyTimeout != 1800 {
+			t.Fatalf("request %d: EmptyTimeout default was not applied", i)
+		}
+	}
+	if *s.MaxNumBreakoutRooms != BreakoutRoomMaxCap+8 {
+		t.Fatalf("shared settings MaxNumBreakoutRooms = %d, want %d", *s.MaxNumBreakoutRooms, BreakoutRoomMaxCap+8)
+	}
+	if !reflect.DeepEqual(settingsBefore, s) {
+		t.Fatalf("shared settings changed: got %+v, want %+v", s, settingsBefore)
 	}
 }
