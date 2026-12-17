@@ -1062,33 +1062,33 @@ type InsightsAIAgentFeatures struct {
 	TopicAnchorIntervalTurns uint32                        `protobuf:"varint,11,opt,name=topic_anchor_interval_turns,json=topicAnchorIntervalTurns,proto3" json:"topic_anchor_interval_turns,omitempty"` // default 6, range 3..12
 	ActivityRules            *InsightsAIAgentActivityRules `protobuf:"bytes,12,opt,name=activity_rules,json=activityRules,proto3,oneof" json:"activity_rules,omitempty"`
 	// language & voice delivery
-	SpokenLang      *string  `protobuf:"bytes,13,opt,name=spoken_lang,json=spokenLang,proto3,oneof" json:"spoken_lang,omitempty"`                // BCP-47: learner's native/support language
-	TargetLang      *string  `protobuf:"bytes,14,opt,name=target_lang,json=targetLang,proto3,oneof" json:"target_lang,omitempty"`                // BCP-47: language being learned (empty = no language-learning profile)
-	InstructionLang *string  `protobuf:"bytes,15,opt,name=instruction_lang,json=instructionLang,proto3,oneof" json:"instruction_lang,omitempty"` // language the agent explains in; empty -> spoken_lang
-	Voice           *string  `protobuf:"bytes,16,opt,name=voice,proto3,oneof" json:"voice,omitempty"`                                            // provider voice id; must be in server allow-list
-	SpeakingRate    *float32 `protobuf:"fixed32,17,opt,name=speaking_rate,json=speakingRate,proto3,oneof" json:"speaking_rate,omitempty"`
+	// BCP-47 default for the agent's speech, conversation, explanations and text;
+	// empty defaults to "en".
+	AgentLang    *string  `protobuf:"bytes,13,opt,name=agent_lang,json=agentLang,proto3,oneof" json:"agent_lang,omitempty"`
+	Voice        *string  `protobuf:"bytes,14,opt,name=voice,proto3,oneof" json:"voice,omitempty"` // provider voice id; must be in server allow-list
+	SpeakingRate *float32 `protobuf:"fixed32,15,opt,name=speaking_rate,json=speakingRate,proto3,oneof" json:"speaking_rate,omitempty"`
 	// workspace & tool capabilities
-	AllowWhiteboardWrite bool   `protobuf:"varint,18,opt,name=allow_whiteboard_write,json=allowWhiteboardWrite,proto3" json:"allow_whiteboard_write,omitempty"` // default true
-	AllowVisionCapture   bool   `protobuf:"varint,19,opt,name=allow_vision_capture,json=allowVisionCapture,proto3" json:"allow_vision_capture,omitempty"`       // default true
-	VisionDebounceMs     uint32 `protobuf:"varint,20,opt,name=vision_debounce_ms,json=visionDebounceMs,proto3" json:"vision_debounce_ms,omitempty"`             // default 1200, max 5000
-	VisionMaxEdgePx      uint32 `protobuf:"varint,21,opt,name=vision_max_edge_px,json=visionMaxEdgePx,proto3" json:"vision_max_edge_px,omitempty"`              // default 1024, range 512..1600
-	AllowPolls           bool   `protobuf:"varint,22,opt,name=allow_polls,json=allowPolls,proto3" json:"allow_polls,omitempty"`                                 // default true
-	AllowChatMessage     bool   `protobuf:"varint,23,opt,name=allow_chat_message,json=allowChatMessage,proto3" json:"allow_chat_message,omitempty"`             // default true
-	AllowNotepadWrite    bool   `protobuf:"varint,24,opt,name=allow_notepad_write,json=allowNotepadWrite,proto3" json:"allow_notepad_write,omitempty"`          // default true
+	AllowWhiteboardWrite bool   `protobuf:"varint,16,opt,name=allow_whiteboard_write,json=allowWhiteboardWrite,proto3" json:"allow_whiteboard_write,omitempty"` // default true
+	AllowVisionCapture   bool   `protobuf:"varint,17,opt,name=allow_vision_capture,json=allowVisionCapture,proto3" json:"allow_vision_capture,omitempty"`       // default true
+	VisionDebounceMs     uint32 `protobuf:"varint,18,opt,name=vision_debounce_ms,json=visionDebounceMs,proto3" json:"vision_debounce_ms,omitempty"`             // default 1200, max 5000
+	VisionMaxEdgePx      uint32 `protobuf:"varint,19,opt,name=vision_max_edge_px,json=visionMaxEdgePx,proto3" json:"vision_max_edge_px,omitempty"`              // default 1024, range 512..1600
+	AllowPolls           bool   `protobuf:"varint,20,opt,name=allow_polls,json=allowPolls,proto3" json:"allow_polls,omitempty"`                                 // default true
+	AllowChatMessage     bool   `protobuf:"varint,21,opt,name=allow_chat_message,json=allowChatMessage,proto3" json:"allow_chat_message,omitempty"`             // default true
+	AllowNotepadWrite    bool   `protobuf:"varint,22,opt,name=allow_notepad_write,json=allowNotepadWrite,proto3" json:"allow_notepad_write,omitempty"`          // default true
 	// external knowledge & external MCP servers
-	AllowWebFetch            bool                                `protobuf:"varint,25,opt,name=allow_web_fetch,json=allowWebFetch,proto3" json:"allow_web_fetch,omitempty"` // default false
-	AllowedKnowledgeUrls     []string                            `protobuf:"bytes,26,rep,name=allowed_knowledge_urls,json=allowedKnowledgeUrls,proto3" json:"allowed_knowledge_urls,omitempty"`
-	KnowledgeCacheTtlSeconds uint32                              `protobuf:"varint,27,opt,name=knowledge_cache_ttl_seconds,json=knowledgeCacheTtlSeconds,proto3" json:"knowledge_cache_ttl_seconds,omitempty"` // default 86400, minimum 60, longer values are allowed
-	McpServers               map[string]*ExternalMCPServerConfig `protobuf:"bytes,28,rep,name=mcp_servers,json=mcpServers,proto3" json:"mcp_servers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	AllowWebFetch            bool                                `protobuf:"varint,23,opt,name=allow_web_fetch,json=allowWebFetch,proto3" json:"allow_web_fetch,omitempty"` // default false
+	AllowedKnowledgeUrls     []string                            `protobuf:"bytes,24,rep,name=allowed_knowledge_urls,json=allowedKnowledgeUrls,proto3" json:"allowed_knowledge_urls,omitempty"`
+	KnowledgeCacheTtlSeconds uint32                              `protobuf:"varint,25,opt,name=knowledge_cache_ttl_seconds,json=knowledgeCacheTtlSeconds,proto3" json:"knowledge_cache_ttl_seconds,omitempty"` // default 86400, minimum 60, longer values are allowed
+	McpServers               map[string]*ExternalMCPServerConfig `protobuf:"bytes,26,rep,name=mcp_servers,json=mcpServers,proto3" json:"mcp_servers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// cost & duration caps
-	MaxSessionSeconds uint32 `protobuf:"varint,29,opt,name=max_session_seconds,json=maxSessionSeconds,proto3" json:"max_session_seconds,omitempty"`
-	MaxAudioMinutes   uint32 `protobuf:"varint,30,opt,name=max_audio_minutes,json=maxAudioMinutes,proto3" json:"max_audio_minutes,omitempty"` // 0 = server default
+	MaxSessionSeconds uint32 `protobuf:"varint,27,opt,name=max_session_seconds,json=maxSessionSeconds,proto3" json:"max_session_seconds,omitempty"`
+	MaxAudioMinutes   uint32 `protobuf:"varint,28,opt,name=max_audio_minutes,json=maxAudioMinutes,proto3" json:"max_audio_minutes,omitempty"` // 0 = server default
 	// Optional host-supplied provider credentials and endpoint overrides.
 	// Accepted on room creation and stripped before metadata is published.
-	CustomProvider *InsightsAIAgentCustomProvider `protobuf:"bytes,31,opt,name=custom_provider,json=customProvider,proto3,oneof" json:"custom_provider,omitempty"`
+	CustomProvider *InsightsAIAgentCustomProvider `protobuf:"bytes,29,opt,name=custom_provider,json=customProvider,proto3,oneof" json:"custom_provider,omitempty"`
 	// all internal usage fields (host may not set)
-	IsEnabled       bool    `protobuf:"varint,32,opt,name=is_enabled,json=isEnabled,proto3" json:"is_enabled,omitempty"`
-	ActiveSessionId *string `protobuf:"bytes,33,opt,name=active_session_id,json=activeSessionId,proto3,oneof" json:"active_session_id,omitempty"`
+	IsEnabled       bool    `protobuf:"varint,30,opt,name=is_enabled,json=isEnabled,proto3" json:"is_enabled,omitempty"`
+	ActiveSessionId *string `protobuf:"bytes,31,opt,name=active_session_id,json=activeSessionId,proto3,oneof" json:"active_session_id,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -1207,23 +1207,9 @@ func (x *InsightsAIAgentFeatures) GetActivityRules() *InsightsAIAgentActivityRul
 	return nil
 }
 
-func (x *InsightsAIAgentFeatures) GetSpokenLang() string {
-	if x != nil && x.SpokenLang != nil {
-		return *x.SpokenLang
-	}
-	return ""
-}
-
-func (x *InsightsAIAgentFeatures) GetTargetLang() string {
-	if x != nil && x.TargetLang != nil {
-		return *x.TargetLang
-	}
-	return ""
-}
-
-func (x *InsightsAIAgentFeatures) GetInstructionLang() string {
-	if x != nil && x.InstructionLang != nil {
-		return *x.InstructionLang
+func (x *InsightsAIAgentFeatures) GetAgentLang() string {
+	if x != nil && x.AgentLang != nil {
+		return *x.AgentLang
 	}
 	return ""
 }
@@ -1475,7 +1461,7 @@ const file_plugnmeet_create_room_insights_proto_rawDesc = "" +
 	"minQuizzes\x127\n" +
 	"\x13min_notepad_entries\x18\x03 \x01(\rB\a\xbaH\x04*\x02\x18\x14R\x11minNotepadEntries\x12C\n" +
 	"\x19min_participant_exercises\x18\x04 \x01(\rB\a\xbaH\x04*\x02\x18\x14R\x17minParticipantExercises\x129\n" +
-	"\x13required_milestones\x18\x05 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10\x10R\x12requiredMilestones\"\x91\x11\n" +
+	"\x13required_milestones\x18\x05 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10\x10R\x12requiredMilestones\"\x93\x10\n" +
 	"\x17InsightsAIAgentFeatures\x12\x19\n" +
 	"\bis_allow\x18\x01 \x01(\bR\aisAllow\x12@\n" +
 	"\fsession_mode\x18\x02 \x01(\x0e2\x1d.plugnmeet.AIAgentSessionModeR\vsessionMode\x12X\n" +
@@ -1489,48 +1475,42 @@ const file_plugnmeet_create_room_insights_proto_rawDesc = "" +
 	"\x18strict_topic_enforcement\x18\n" +
 	" \x01(\bR\x16strictTopicEnforcement\x12=\n" +
 	"\x1btopic_anchor_interval_turns\x18\v \x01(\rR\x18topicAnchorIntervalTurns\x12S\n" +
-	"\x0eactivity_rules\x18\f \x01(\v2'.plugnmeet.InsightsAIAgentActivityRulesH\x03R\ractivityRules\x88\x01\x01\x12$\n" +
-	"\vspoken_lang\x18\r \x01(\tH\x04R\n" +
-	"spokenLang\x88\x01\x01\x12$\n" +
-	"\vtarget_lang\x18\x0e \x01(\tH\x05R\n" +
-	"targetLang\x88\x01\x01\x12.\n" +
-	"\x10instruction_lang\x18\x0f \x01(\tH\x06R\x0finstructionLang\x88\x01\x01\x12\x19\n" +
-	"\x05voice\x18\x10 \x01(\tH\aR\x05voice\x88\x01\x01\x129\n" +
-	"\rspeaking_rate\x18\x11 \x01(\x02B\x0f\xbaH\f\n" +
+	"\x0eactivity_rules\x18\f \x01(\v2'.plugnmeet.InsightsAIAgentActivityRulesH\x03R\ractivityRules\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"\x1d\x00\x00\x00@-\x00\x00\x00?H\bR\fspeakingRate\x88\x01\x01\x124\n" +
-	"\x16allow_whiteboard_write\x18\x12 \x01(\bR\x14allowWhiteboardWrite\x120\n" +
-	"\x14allow_vision_capture\x18\x13 \x01(\bR\x12allowVisionCapture\x12,\n" +
-	"\x12vision_debounce_ms\x18\x14 \x01(\rR\x10visionDebounceMs\x12+\n" +
-	"\x12vision_max_edge_px\x18\x15 \x01(\rR\x0fvisionMaxEdgePx\x12\x1f\n" +
-	"\vallow_polls\x18\x16 \x01(\bR\n" +
+	"agent_lang\x18\r \x01(\tH\x04R\tagentLang\x88\x01\x01\x12\x19\n" +
+	"\x05voice\x18\x0e \x01(\tH\x05R\x05voice\x88\x01\x01\x129\n" +
+	"\rspeaking_rate\x18\x0f \x01(\x02B\x0f\xbaH\f\n" +
+	"\n" +
+	"\x1d\x00\x00\x00@-\x00\x00\x00?H\x06R\fspeakingRate\x88\x01\x01\x124\n" +
+	"\x16allow_whiteboard_write\x18\x10 \x01(\bR\x14allowWhiteboardWrite\x120\n" +
+	"\x14allow_vision_capture\x18\x11 \x01(\bR\x12allowVisionCapture\x12,\n" +
+	"\x12vision_debounce_ms\x18\x12 \x01(\rR\x10visionDebounceMs\x12+\n" +
+	"\x12vision_max_edge_px\x18\x13 \x01(\rR\x0fvisionMaxEdgePx\x12\x1f\n" +
+	"\vallow_polls\x18\x14 \x01(\bR\n" +
 	"allowPolls\x12,\n" +
-	"\x12allow_chat_message\x18\x17 \x01(\bR\x10allowChatMessage\x12.\n" +
-	"\x13allow_notepad_write\x18\x18 \x01(\bR\x11allowNotepadWrite\x12&\n" +
-	"\x0fallow_web_fetch\x18\x19 \x01(\bR\rallowWebFetch\x12>\n" +
-	"\x16allowed_knowledge_urls\x18\x1a \x03(\tB\b\xbaH\x05\x92\x01\x02\x10 R\x14allowedKnowledgeUrls\x12=\n" +
-	"\x1bknowledge_cache_ttl_seconds\x18\x1b \x01(\rR\x18knowledgeCacheTtlSeconds\x12e\n" +
-	"\vmcp_servers\x18\x1c \x03(\v22.plugnmeet.InsightsAIAgentFeatures.McpServersEntryB\x10\xbaH\r\x9a\x01\n" +
+	"\x12allow_chat_message\x18\x15 \x01(\bR\x10allowChatMessage\x12.\n" +
+	"\x13allow_notepad_write\x18\x16 \x01(\bR\x11allowNotepadWrite\x12&\n" +
+	"\x0fallow_web_fetch\x18\x17 \x01(\bR\rallowWebFetch\x12>\n" +
+	"\x16allowed_knowledge_urls\x18\x18 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10 R\x14allowedKnowledgeUrls\x12=\n" +
+	"\x1bknowledge_cache_ttl_seconds\x18\x19 \x01(\rR\x18knowledgeCacheTtlSeconds\x12e\n" +
+	"\vmcp_servers\x18\x1a \x03(\v22.plugnmeet.InsightsAIAgentFeatures.McpServersEntryB\x10\xbaH\r\x9a\x01\n" +
 	"\x10\x02\"\x06r\x04\x10\x01\x18@R\n" +
 	"mcpServers\x128\n" +
-	"\x13max_session_seconds\x18\x1d \x01(\rB\b\xbaH\x05*\x03\x18\xa08R\x11maxSessionSeconds\x124\n" +
-	"\x11max_audio_minutes\x18\x1e \x01(\rB\b\xbaH\x05*\x03\x18\xf0\x01R\x0fmaxAudioMinutes\x12V\n" +
-	"\x0fcustom_provider\x18\x1f \x01(\v2(.plugnmeet.InsightsAIAgentCustomProviderH\tR\x0ecustomProvider\x88\x01\x01\x12&\n" +
+	"\x13max_session_seconds\x18\x1b \x01(\rB\b\xbaH\x05*\x03\x18\xa08R\x11maxSessionSeconds\x124\n" +
+	"\x11max_audio_minutes\x18\x1c \x01(\rB\b\xbaH\x05*\x03\x18\xf0\x01R\x0fmaxAudioMinutes\x12V\n" +
+	"\x0fcustom_provider\x18\x1d \x01(\v2(.plugnmeet.InsightsAIAgentCustomProviderH\aR\x0ecustomProvider\x88\x01\x01\x12&\n" +
 	"\n" +
-	"is_enabled\x18  \x01(\bB\a\xbaH\x04j\x02\b\x00R\tisEnabled\x12\x94\x01\n" +
-	"\x11active_session_id\x18! \x01(\tBc\xbaH`\xba\x01]\n" +
-	"\x17active_session_id_empty\x12.active_session_id should not contain any value\x1a\x12this.matches('^$')H\n" +
-	"R\x0factiveSessionId\x88\x01\x01\x1aa\n" +
+	"is_enabled\x18\x1e \x01(\bB\a\xbaH\x04j\x02\b\x00R\tisEnabled\x12\x94\x01\n" +
+	"\x11active_session_id\x18\x1f \x01(\tBc\xbaH`\xba\x01]\n" +
+	"\x17active_session_id_empty\x12.active_session_id should not contain any value\x1a\x12this.matches('^$')H\bR\x0factiveSessionId\x88\x01\x01\x1aa\n" +
 	"\x0fMcpServersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x128\n" +
 	"\x05value\x18\x02 \x01(\v2\".plugnmeet.ExternalMCPServerConfigR\x05value:\x028\x01B\x16\n" +
 	"\x14_auto_session_configB\t\n" +
 	"\a_avatarB\x15\n" +
 	"\x13_agent_display_nameB\x11\n" +
-	"\x0f_activity_rulesB\x0e\n" +
-	"\f_spoken_langB\x0e\n" +
-	"\f_target_langB\x13\n" +
-	"\x11_instruction_langB\b\n" +
+	"\x0f_activity_rulesB\r\n" +
+	"\v_agent_langB\b\n" +
 	"\x06_voiceB\x10\n" +
 	"\x0e_speaking_rateB\x12\n" +
 	"\x10_custom_providerB\x14\n" +

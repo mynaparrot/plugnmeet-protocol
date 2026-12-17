@@ -1737,16 +1737,8 @@ func (m *InsightsAIAgentFeatures) validate(all bool) error {
 
 	}
 
-	if m.SpokenLang != nil {
-		// no validation rules for SpokenLang
-	}
-
-	if m.TargetLang != nil {
-		// no validation rules for TargetLang
-	}
-
-	if m.InstructionLang != nil {
-		// no validation rules for InstructionLang
+	if m.AgentLang != nil {
+		// no validation rules for AgentLang
 	}
 
 	if m.Voice != nil {
