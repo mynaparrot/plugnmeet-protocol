@@ -128,11 +128,10 @@ message AIAgentAutoSessionConfig {
 // to participants, and kept exclusively in server-side Redis for the lifetime
 // of the room.
 message InsightsAIAgentCustomProvider {
-  // Provider type: "google" or "openai".
-  string provider = 1 [(buf.validate.field).cel = {
-    id: "ai_agent_custom_provider_allowed"
-    message: "provider must be either 'google' or 'openai'"
-    expression: "this == 'google' || this == 'openai'"
+  // AI-agent provider type.
+  string provider = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 32
   }];
   // Secret API key for the provider.
   string api_key = 2 [(buf.validate.field).string = {
@@ -216,6 +215,7 @@ message InsightsAIAgentFeatures {
   uint32 vision_debounce_ms = 18; // default 1200, max 5000
   uint32 vision_max_edge_px = 19; // default 1024, range 512..1600
   bool allow_polls = 20; // default true
+  // allow to communicate with agent through AI Chat box
   bool allow_chat_message = 21; // default true
   bool allow_notepad_write = 22; // default true
 

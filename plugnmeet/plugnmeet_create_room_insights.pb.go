@@ -764,7 +764,7 @@ func (x *AIAgentAutoSessionConfig) GetAutoStartAgent() bool {
 // of the room.
 type InsightsAIAgentCustomProvider struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Provider type: "google" or "openai".
+	// AI-agent provider type.
 	Provider string `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
 	// Secret API key for the provider.
 	ApiKey string `protobuf:"bytes,2,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
@@ -1420,10 +1420,9 @@ const file_plugnmeet_create_room_insights_proto_rawDesc = "" +
 	"\x17allowed_participant_ids\x18\x01 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10 \"\ar\x05\x10\x01\x18\x80\x01R\x15allowedParticipantIds\x126\n" +
 	"\x17max_concurrent_sessions\x18\x02 \x01(\rR\x15maxConcurrentSessions\x12-\n" +
 	"\x10auto_start_agent\x18\x03 \x01(\bH\x00R\x0eautoStartAgent\x88\x01\x01B\x13\n" +
-	"\x11_auto_start_agent\"\xbb\x04\n" +
-	"\x1dInsightsAIAgentCustomProvider\x12\x98\x01\n" +
-	"\bprovider\x18\x01 \x01(\tB|\xbaHy\xba\x01v\n" +
-	" ai_agent_custom_provider_allowed\x12,provider must be either 'google' or 'openai'\x1a$this == 'google' || this == 'openai'R\bprovider\x12#\n" +
+	"\x11_auto_start_agent\"\xc7\x03\n" +
+	"\x1dInsightsAIAgentCustomProvider\x12%\n" +
+	"\bprovider\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18 R\bprovider\x12#\n" +
 	"\aapi_key\x18\x02 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01\x18\x80\x04R\x06apiKey\x12)\n" +
 	"\bendpoint\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x04H\x00R\bendpoint\x88\x01\x01\x12.\n" +
