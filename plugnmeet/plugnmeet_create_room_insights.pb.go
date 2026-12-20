@@ -1073,8 +1073,9 @@ type InsightsAIAgentFeatures struct {
 	VisionDebounceMs     uint32 `protobuf:"varint,18,opt,name=vision_debounce_ms,json=visionDebounceMs,proto3" json:"vision_debounce_ms,omitempty"`             // default 1200, max 5000
 	VisionMaxEdgePx      uint32 `protobuf:"varint,19,opt,name=vision_max_edge_px,json=visionMaxEdgePx,proto3" json:"vision_max_edge_px,omitempty"`              // default 1024, range 512..1600
 	AllowPolls           bool   `protobuf:"varint,20,opt,name=allow_polls,json=allowPolls,proto3" json:"allow_polls,omitempty"`                                 // default true
-	AllowChatMessage     bool   `protobuf:"varint,21,opt,name=allow_chat_message,json=allowChatMessage,proto3" json:"allow_chat_message,omitempty"`             // default true
-	AllowNotepadWrite    bool   `protobuf:"varint,22,opt,name=allow_notepad_write,json=allowNotepadWrite,proto3" json:"allow_notepad_write,omitempty"`          // default true
+	// allow to communicate with agent through AI Chat box
+	AllowChatMessage  bool `protobuf:"varint,21,opt,name=allow_chat_message,json=allowChatMessage,proto3" json:"allow_chat_message,omitempty"`    // default true
+	AllowNotepadWrite bool `protobuf:"varint,22,opt,name=allow_notepad_write,json=allowNotepadWrite,proto3" json:"allow_notepad_write,omitempty"` // default true
 	// external knowledge & external MCP servers
 	AllowWebFetch            bool                                `protobuf:"varint,23,opt,name=allow_web_fetch,json=allowWebFetch,proto3" json:"allow_web_fetch,omitempty"` // default false
 	AllowedKnowledgeUrls     []string                            `protobuf:"bytes,24,rep,name=allowed_knowledge_urls,json=allowedKnowledgeUrls,proto3" json:"allowed_knowledge_urls,omitempty"`
