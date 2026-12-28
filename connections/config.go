@@ -1,6 +1,14 @@
 package connections
 
-import "time"
+import (
+	"strings"
+	"time"
+)
+
+const (
+	DriverNameMySQL  = "mysql"
+	DriverNameSQLite = "sqlite"
+)
 
 type DatabaseInfo struct {
 	DriverName      string            `yaml:"driver_name"`
@@ -19,6 +27,28 @@ type DatabaseInfo struct {
 	ReadTimeout     *time.Duration    `yaml:"read_timeout"`
 	WriteTimeout    *time.Duration    `yaml:"write_timeout"`
 	Failover        *FailoverSettings `yaml:"failover"`
+	SQLite          *SQLiteSettings   `yaml:"sqlite"`
+}
+
+// Driver returns the normalized database driver name, defaulting to mysql.
+func (d *DatabaseInfo) Driver() string {
+	if d == nil {
+		return DriverNameMySQL
+	}
+	name := strings.ToLower(strings.TrimSpace(d.DriverName))
+	if name == "" {
+		return DriverNameMySQL
+	}
+	return name
+}
+
+// SQLiteSettings holds optional SQLite tuning parameters.
+type SQLiteSettings struct {
+	JournalMode *string        `yaml:"journal_mode"` // default WAL
+	BusyTimeout *time.Duration `yaml:"busy_timeout"` // default 5s
+	ForeignKeys *bool          `yaml:"foreign_keys"` // default true
+	Synchronous *string        `yaml:"synchronous"`  // default NORMAL
+	TxLock      *string        `yaml:"txlock"`       // default immediate
 }
 
 type FailoverSettings struct {

@@ -5,6 +5,7 @@ import (
 	"net"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // ValidateDatabaseInfo validates the primary, replica and failover settings.
@@ -13,14 +14,32 @@ func ValidateDatabaseInfo(d *DatabaseInfo) error {
 }
 
 func (d *DatabaseInfo) Validate() error {
-	if strings.TrimSpace(d.Host) == "" {
-		return fmt.Errorf("database_info.host: required")
+	driver := d.Driver()
+	switch driver {
+	case DriverNameMySQL:
+		// existing MySQL behaviour and error strings are unchanged
+	case DriverNameSQLite:
+		if err := d.validateSQLite(); err != nil {
+			return err
+		}
+	default:
+		return fmt.Errorf("database_info.driver_name: unsupported driver %q, supported: %s, %s",
+			d.DriverName, DriverNameMySQL, DriverNameSQLite)
 	}
-	if err := validatePort("database_info.port", int(d.Port)); err != nil {
-		return err
+
+	if driver == DriverNameMySQL {
+		if strings.TrimSpace(d.Host) == "" {
+			return fmt.Errorf("database_info.host: required")
+		}
+		if err := validatePort("database_info.port", int(d.Port)); err != nil {
+			return err
+		}
 	}
 	if strings.TrimSpace(d.DBName) == "" {
 		return fmt.Errorf("database_info.db: required")
+	}
+	if driver == DriverNameSQLite {
+		return nil
 	}
 	for i, r := range d.Replicas {
 		if strings.TrimSpace(r.Host) == "" {
@@ -44,6 +63,50 @@ func (d *DatabaseInfo) Validate() error {
 				return err
 			}
 		}
+	}
+	return nil
+}
+
+// validateSQLite validates SQLite-specific settings and rejects MySQL-only
+// replication and failover configuration.
+func (d *DatabaseInfo) validateSQLite() error {
+	if len(d.Replicas) > 0 {
+		return fmt.Errorf("database_info.replicas: not supported with %s driver", DriverNameSQLite)
+	}
+	if d.Failover != nil && len(d.Failover.Hosts) > 0 {
+		return fmt.Errorf("database_info.failover: not supported with %s driver", DriverNameSQLite)
+	}
+	if strings.TrimSpace(d.DBName) == "" {
+		return fmt.Errorf("database_info.db: required")
+	}
+
+	s := d.SQLite
+	if s == nil {
+		return nil
+	}
+	if s.JournalMode != nil {
+		switch strings.ToUpper(strings.TrimSpace(*s.JournalMode)) {
+		case "DELETE", "TRUNCATE", "PERSIST", "MEMORY", "WAL", "OFF":
+		default:
+			return fmt.Errorf("database_info.sqlite.journal_mode: unsupported value %q", *s.JournalMode)
+		}
+	}
+	if s.Synchronous != nil {
+		switch strings.ToUpper(strings.TrimSpace(*s.Synchronous)) {
+		case "OFF", "NORMAL", "FULL", "EXTRA":
+		default:
+			return fmt.Errorf("database_info.sqlite.synchronous: unsupported value %q", *s.Synchronous)
+		}
+	}
+	if s.TxLock != nil {
+		switch strings.ToUpper(strings.TrimSpace(*s.TxLock)) {
+		case "DEFERRED", "IMMEDIATE", "EXCLUSIVE":
+		default:
+			return fmt.Errorf("database_info.sqlite.txlock: unsupported value %q", *s.TxLock)
+		}
+	}
+	if s.BusyTimeout != nil && *s.BusyTimeout < time.Millisecond {
+		return fmt.Errorf("database_info.sqlite.busy_timeout: must be at least 1ms")
 	}
 	return nil
 }
