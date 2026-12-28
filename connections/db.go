@@ -9,6 +9,8 @@ import (
 
 	"github.com/sirupsen/logrus"
 	"gorm.io/driver/mysql"
+	"gorm.io/driver/postgres"
+	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 	"gorm.io/gorm/schema"
@@ -54,6 +56,31 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 		opt(o)
 	}
 
+	driverName := info.Driver()
+	switch driverName {
+	case DriverNameMySQL:
+	case DriverNamePostgres:
+		if strings.TrimSpace(info.DBName) == "" {
+			return nil, fmt.Errorf("database_info.db: required")
+		}
+		if failoverConfigured(info.Failover) {
+			return nil, fmt.Errorf("database_info.failover: not supported with postgres driver; use Patroni/HAProxy or Pgpool-II")
+		}
+	case DriverNameSQLite:
+		if strings.TrimSpace(info.DBName) == "" {
+			return nil, fmt.Errorf("database_info.db: required")
+		}
+		if len(info.Replicas) > 0 {
+			return nil, fmt.Errorf("database_info.replicas: not supported with %s driver", DriverNameSQLite)
+		}
+		if info.Failover != nil && len(info.Failover.Hosts) > 0 {
+			return nil, fmt.Errorf("database_info.failover: not supported with %s driver", DriverNameSQLite)
+		}
+	default:
+		return nil, fmt.Errorf("database_info.driver_name: unsupported driver %q, supported: %s, %s, %s",
+			info.DriverName, DriverNameMySQL, DriverNamePostgres, DriverNameSQLite)
+	}
+
 	charset := "utf8mb4"
 	if info.Charset != nil && *info.Charset != "" {
 		charset = *info.Charset
@@ -76,10 +103,26 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 	maxOpenConns := 10
 	if info.MaxOpenConns != nil && *info.MaxOpenConns > 0 {
 		maxOpenConns = *info.MaxOpenConns
+	} else if driverName == DriverNameSQLite {
+		// SQLite allows a single writer; serializing through one connection
+		// avoids SQLITE_BUSY under concurrent writes.
+		maxOpenConns = 1
 	}
 
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=%s&parseTime=True&loc=%s&timeout=%s%s",
-		info.Username, info.Password, info.Host, info.Port, info.DBName, charset, loc, connectTimeout, timeoutParams(info))
+	postgresSSLMode := ""
+	if info.SSLMode != nil {
+		postgresSSLMode = *info.SSLMode
+	}
+
+	var dsn string
+	switch driverName {
+	case DriverNameSQLite:
+		dsn = BuildSQLiteDSN(info)
+	case DriverNamePostgres:
+		dsn = buildPostgresDSN(info, nil, postgresSSLMode, connectTimeout, o.defaultTimezone)
+	default:
+		dsn = BuildMySQLDSN(info, charset, loc, connectTimeout)
+	}
 
 	logLevel := logger.Warn
 	if o.debug {
@@ -122,18 +165,25 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 		}
 	}()
 
-	if info.Failover != nil && len(info.Failover.Hosts) > 0 {
-		log.Infof("found %d failover hosts, using priority-based DB failover", len(info.Failover.Hosts))
+	switch driverName {
+	case DriverNameMySQL:
+		if info.Failover != nil && len(info.Failover.Hosts) > 0 {
+			log.Infof("found %d failover hosts, using priority-based DB failover", len(info.Failover.Hosts))
 
-		connector, cerr := newFailoverConnector(info, info.Failover, dsn, connectTimeout, ll)
-		if cerr != nil {
-			return nil, cerr
+			connector, cerr := newFailoverConnector(info, info.Failover, dsn, connectTimeout, ll)
+			if cerr != nil {
+				return nil, cerr
+			}
+			failover, _ = connector.(*failoverConnector)
+			sqlDB = sql.OpenDB(connector)
+			db, err = gorm.Open(mysql.New(mysql.Config{Conn: sqlDB}), cnf)
+		} else {
+			db, err = gorm.Open(mysql.New(mysql.Config{DSN: dsn}), cnf)
 		}
-		failover, _ = connector.(*failoverConnector)
-		sqlDB = sql.OpenDB(connector)
-		db, err = gorm.Open(mysql.New(mysql.Config{Conn: sqlDB}), cnf)
-	} else {
-		db, err = gorm.Open(mysql.New(mysql.Config{DSN: dsn}), cnf)
+	case DriverNamePostgres:
+		db, err = gorm.Open(postgres.New(postgres.Config{DSN: dsn}), cnf)
+	case DriverNameSQLite:
+		db, err = gorm.Open(sqlite.Open(dsn), cnf)
 	}
 	if err != nil {
 		return nil, err
@@ -163,8 +213,13 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 				r.Port = info.Port
 			}
 
-			replicaDsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=%s&parseTime=True&loc=%s&timeout=%s%s",
-				r.Username, r.Password, r.Host, r.Port, info.DBName, charset, loc, connectTimeout, timeoutParams(info))
+			if driverName == DriverNamePostgres {
+				replicaDsn := buildPostgresDSN(info, &r, postgresSSLMode, connectTimeout, o.defaultTimezone)
+				replicaDialectors = append(replicaDialectors, postgres.Open(replicaDsn))
+				continue
+			}
+
+			replicaDsn := BuildMySQLReplicaDSN(info, r, charset, loc, connectTimeout)
 			replicaDialectors = append(replicaDialectors, mysql.Open(replicaDsn))
 		}
 
@@ -199,8 +254,12 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 		return nil, err
 	}
 
+	versionQuery := "SELECT VERSION()"
+	if driverName == DriverNameSQLite {
+		versionQuery = "SELECT sqlite_version()"
+	}
 	var version string
-	if err := d.QueryRowContext(ctx, "SELECT VERSION()").Scan(&version); err != nil {
+	if err := d.QueryRowContext(ctx, versionQuery).Scan(&version); err != nil {
 		log.WithError(err).Debug("failed to read database version")
 	}
 	log.WithField("version", version).Info("Successfully connected to database")
@@ -217,18 +276,6 @@ func namingStrategy(o *dbOptions, info *DatabaseInfo) *schema.NamingStrategy {
 		return nil
 	}
 	return &schema.NamingStrategy{TablePrefix: info.Prefix, SingularTable: true}
-}
-
-// timeoutParams returns the optional DSN read/write timeout parameters.
-func timeoutParams(info *DatabaseInfo) string {
-	var params string
-	if info.ReadTimeout != nil && *info.ReadTimeout > 0 {
-		params += fmt.Sprintf("&readTimeout=%s", info.ReadTimeout.String())
-	}
-	if info.WriteTimeout != nil && *info.WriteTimeout > 0 {
-		params += fmt.Sprintf("&writeTimeout=%s", info.WriteTimeout.String())
-	}
-	return params
 }
 
 // failoverCooldown returns how long a failed host is skipped, nil means the default.

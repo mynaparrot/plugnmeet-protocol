@@ -1,6 +1,15 @@
 package connections
 
-import "time"
+import (
+	"strings"
+	"time"
+)
+
+const (
+	DriverNameMySQL    = "mysql"
+	DriverNamePostgres = "postgres"
+	DriverNameSQLite   = "sqlite"
+)
 
 type DatabaseInfo struct {
 	DriverName      string            `yaml:"driver_name"`
@@ -10,6 +19,7 @@ type DatabaseInfo struct {
 	Password        string            `yaml:"password"`
 	DBName          string            `yaml:"db"`
 	Prefix          string            `yaml:"prefix"`
+	SSLMode         *string           `yaml:"ssl_mode"`
 	Charset         *string           `yaml:"charset"`
 	Loc             *string           `yaml:"loc"`
 	ConnMaxLifetime *time.Duration    `yaml:"conn_max_lifetime"`
@@ -19,6 +29,33 @@ type DatabaseInfo struct {
 	ReadTimeout     *time.Duration    `yaml:"read_timeout"`
 	WriteTimeout    *time.Duration    `yaml:"write_timeout"`
 	Failover        *FailoverSettings `yaml:"failover"`
+	SQLite          *SQLiteSettings   `yaml:"sqlite"`
+}
+
+// Driver returns the normalized database driver name, defaulting to mysql.
+// "postgresql" is an accepted alias for "postgres".
+func (d *DatabaseInfo) Driver() string {
+	if d == nil {
+		return DriverNameMySQL
+	}
+	name := strings.ToLower(strings.TrimSpace(d.DriverName))
+	switch name {
+	case "":
+		return DriverNameMySQL
+	case "postgresql":
+		return DriverNamePostgres
+	default:
+		return name
+	}
+}
+
+// SQLiteSettings holds optional SQLite tuning parameters.
+type SQLiteSettings struct {
+	JournalMode *string        `yaml:"journal_mode"` // default WAL
+	BusyTimeout *time.Duration `yaml:"busy_timeout"` // default 5s
+	ForeignKeys *bool          `yaml:"foreign_keys"` // default true
+	Synchronous *string        `yaml:"synchronous"`  // default NORMAL
+	TxLock      *string        `yaml:"txlock"`       // default immediate
 }
 
 type FailoverSettings struct {
@@ -31,11 +68,14 @@ type FailoverSettings struct {
 }
 
 // ReplicaDBInfo holds connection details for a read replica or failover host.
+// SSLMode is a per-replica PostgreSQL sslmode override; empty inherits the
+// primary database_info.ssl_mode.
 type ReplicaDBInfo struct {
-	Host     string `yaml:"host"`
-	Port     int32  `yaml:"port"`
-	Username string `yaml:"username"`
-	Password string `yaml:"password"`
+	Host     string  `yaml:"host"`
+	Port     int32   `yaml:"port"`
+	Username string  `yaml:"username"`
+	Password string  `yaml:"password"`
+	SSLMode  *string `yaml:"ssl_mode"`
 }
 
 type RedisInfo struct {

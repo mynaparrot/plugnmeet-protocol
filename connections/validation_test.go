@@ -1,6 +1,9 @@
 package connections
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestValidateDatabaseInfo(t *testing.T) {
 	tt := []struct {
@@ -82,6 +85,261 @@ func TestValidateDatabaseInfo(t *testing.T) {
 				Failover: &FailoverSettings{Hosts: []ReplicaDBInfo{{Host: "db2.local", Port: 66000}}},
 			},
 			wantErr: "database_info.failover.hosts[0].port: port 66000 must be between 1 and 65535",
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+			err := ValidateDatabaseInfo(tc.info)
+			assertErr(t, err, tc.wantErr)
+			if err2 := tc.info.Validate(); (err2 == nil) != (err == nil) {
+				t.Fatalf("Validate() and ValidateDatabaseInfo() disagree: %v vs %v", err2, err)
+			}
+		})
+	}
+}
+
+func TestValidateDatabaseInfoDrivers(t *testing.T) {
+	tt := []struct {
+		name    string
+		info    *DatabaseInfo
+		wantErr string
+	}{
+		{
+			name: "explicit mysql valid",
+			info: &DatabaseInfo{DriverName: DriverNameMySQL, Host: "localhost", Port: 3306, DBName: "plugnmeet"},
+		},
+		{
+			name:    "explicit mysql missing host",
+			info:    &DatabaseInfo{DriverName: DriverNameMySQL, Port: 3306, DBName: "plugnmeet"},
+			wantErr: "database_info.host: required",
+		},
+		{
+			name:    "unsupported driver",
+			info:    &DatabaseInfo{DriverName: "oracle", Host: "localhost", Port: 1521, DBName: "plugnmeet"},
+			wantErr: `database_info.driver_name: unsupported driver "oracle", supported: mysql, postgres, sqlite`,
+		},
+		{
+			name:    "unsupported driver with whitespace and case",
+			info:    &DatabaseInfo{DriverName: " MariaDB ", DBName: "plugnmeet"},
+			wantErr: `database_info.driver_name: unsupported driver " MariaDB ", supported: mysql, postgres, sqlite`,
+		},
+		{
+			name: "postgres valid minimal",
+			info: &DatabaseInfo{DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet"},
+		},
+		{
+			name: "postgresql alias valid",
+			info: &DatabaseInfo{DriverName: "PostgreSQL", Host: "pg.local", Port: 5432, DBName: "plugnmeet"},
+		},
+		{
+			name: "postgres valid with ssl_mode and replicas",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres,
+				Host:       "pg.local",
+				Port:       5432,
+				DBName:     "plugnmeet",
+				SSLMode:    strPtr("require"),
+				Replicas: []ReplicaDBInfo{
+					{Host: "replica.local"},
+					{Host: "replica2.local", Port: 5433, Username: "reader", Password: "secret", SSLMode: strPtr("verify-full")},
+				},
+			},
+		},
+		{
+			name:    "postgres missing host",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Port: 5432, DBName: "plugnmeet"},
+			wantErr: "database_info.host: required",
+		},
+		{
+			name:    "postgres blank host",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Host: "  ", Port: 5432, DBName: "plugnmeet"},
+			wantErr: "database_info.host: required",
+		},
+		{
+			name:    "postgres missing port",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Host: "pg.local", DBName: "plugnmeet"},
+			wantErr: "database_info.port: port 0 must be between 1 and 65535",
+		},
+		{
+			name:    "postgres invalid port",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Host: "pg.local", Port: 70000, DBName: "plugnmeet"},
+			wantErr: "database_info.port: port 70000 must be between 1 and 65535",
+		},
+		{
+			name:    "postgres missing db",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432},
+			wantErr: "database_info.db: required",
+		},
+		{
+			name: "postgres invalid ssl_mode",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				SSLMode: strPtr("bogus"),
+			},
+			wantErr: `database_info.ssl_mode: unsupported value "bogus"`,
+		},
+		{
+			name: "postgres replica missing host",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Replicas: []ReplicaDBInfo{{Host: "replica.local"}, {Port: 5433}},
+			},
+			wantErr: "database_info.replicas[1].host: required",
+		},
+		{
+			name: "postgres replica invalid port",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Replicas: []ReplicaDBInfo{{Host: "replica.local", Port: -1}},
+			},
+			wantErr: "database_info.replicas[0].port: port -1 must be between 1 and 65535",
+		},
+		{
+			name: "postgres replica invalid ssl_mode",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Replicas: []ReplicaDBInfo{{Host: "replica.local", SSLMode: strPtr("bogus")}},
+			},
+			wantErr: `database_info.replicas[0].ssl_mode: unsupported value "bogus"`,
+		},
+		{
+			name: "postgres rejects failover hosts",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Failover: &FailoverSettings{Hosts: []ReplicaDBInfo{{Host: "db2.local", Port: 5432}}},
+			},
+			wantErr: "database_info.failover: not supported with postgres driver; use Patroni/HAProxy or Pgpool-II",
+		},
+		{
+			name: "postgres rejects galera_check",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Failover: &FailoverSettings{GaleraCheck: boolPtr(false)},
+			},
+			wantErr: "database_info.failover: not supported with postgres driver; use Patroni/HAProxy or Pgpool-II",
+		},
+		{
+			name: "postgres allows empty failover settings",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Failover: &FailoverSettings{},
+			},
+		},
+		{
+			name: "mysql still accepts failover and ignores ssl_mode",
+			info: &DatabaseInfo{
+				DriverName: DriverNameMySQL, Host: "localhost", Port: 3306, DBName: "plugnmeet",
+				SSLMode:  strPtr("bogus"),
+				Failover: &FailoverSettings{Hosts: []ReplicaDBInfo{{Host: "db2.local"}}, GaleraCheck: boolPtr(true)},
+			},
+		},
+		{
+			name: "sqlite valid minimal",
+			info: &DatabaseInfo{DriverName: DriverNameSQLite, DBName: "/data/plugnmeet.db"},
+		},
+		{
+			name: "sqlite valid case-insensitive driver",
+			info: &DatabaseInfo{DriverName: "SQLite", DBName: ":memory:"},
+		},
+		{
+			name: "sqlite valid with settings",
+			info: &DatabaseInfo{
+				DriverName: DriverNameSQLite,
+				DBName:     "/data/plugnmeet.db",
+				SQLite: &SQLiteSettings{
+					JournalMode: strPtr("wal"),
+					BusyTimeout: durPtr(500 * time.Millisecond),
+					ForeignKeys: boolPtr(true),
+					Synchronous: strPtr("normal"),
+					TxLock:      strPtr("IMMEDIATE"),
+				},
+			},
+		},
+		{
+			name:    "sqlite missing db",
+			info:    &DatabaseInfo{DriverName: DriverNameSQLite},
+			wantErr: "database_info.db: required",
+		},
+		{
+			name:    "sqlite blank db",
+			info:    &DatabaseInfo{DriverName: DriverNameSQLite, DBName: "  "},
+			wantErr: "database_info.db: required",
+		},
+		{
+			name: "sqlite rejects replicas",
+			info: &DatabaseInfo{
+				DriverName: DriverNameSQLite,
+				DBName:     "/data/plugnmeet.db",
+				Replicas:   []ReplicaDBInfo{{Host: "replica.local"}},
+			},
+			wantErr: "database_info.replicas: not supported with sqlite driver",
+		},
+		{
+			name: "sqlite rejects failover hosts",
+			info: &DatabaseInfo{
+				DriverName: DriverNameSQLite,
+				DBName:     "/data/plugnmeet.db",
+				Failover:   &FailoverSettings{Hosts: []ReplicaDBInfo{{Host: "db2.local"}}},
+			},
+			wantErr: "database_info.failover: not supported with sqlite driver",
+		},
+		{
+			name: "sqlite allows failover without hosts",
+			info: &DatabaseInfo{
+				DriverName: DriverNameSQLite,
+				DBName:     "/data/plugnmeet.db",
+				Failover:   &FailoverSettings{},
+			},
+		},
+		{
+			name: "sqlite ignores host and port",
+			info: &DatabaseInfo{DriverName: DriverNameSQLite, Host: "ignored", Port: -1, DBName: "/data/plugnmeet.db"},
+		},
+		{
+			name: "sqlite invalid journal mode",
+			info: &DatabaseInfo{
+				DriverName: DriverNameSQLite,
+				DBName:     "/data/plugnmeet.db",
+				SQLite:     &SQLiteSettings{JournalMode: strPtr("bogus")},
+			},
+			wantErr: `database_info.sqlite.journal_mode: unsupported value "bogus"`,
+		},
+		{
+			name: "sqlite invalid synchronous",
+			info: &DatabaseInfo{
+				DriverName: DriverNameSQLite,
+				DBName:     "/data/plugnmeet.db",
+				SQLite:     &SQLiteSettings{Synchronous: strPtr("bogus")},
+			},
+			wantErr: `database_info.sqlite.synchronous: unsupported value "bogus"`,
+		},
+		{
+			name: "sqlite invalid txlock",
+			info: &DatabaseInfo{
+				DriverName: DriverNameSQLite,
+				DBName:     "/data/plugnmeet.db",
+				SQLite:     &SQLiteSettings{TxLock: strPtr("bogus")},
+			},
+			wantErr: `database_info.sqlite.txlock: unsupported value "bogus"`,
+		},
+		{
+			name: "sqlite busy timeout too small",
+			info: &DatabaseInfo{
+				DriverName: DriverNameSQLite,
+				DBName:     "/data/plugnmeet.db",
+				SQLite:     &SQLiteSettings{BusyTimeout: durPtr(500 * time.Microsecond)},
+			},
+			wantErr: "database_info.sqlite.busy_timeout: must be at least 1ms",
+		},
+		{
+			name: "sqlite busy timeout negative",
+			info: &DatabaseInfo{
+				DriverName: DriverNameSQLite,
+				DBName:     "/data/plugnmeet.db",
+				SQLite:     &SQLiteSettings{BusyTimeout: durPtr(-time.Second)},
+			},
+			wantErr: "database_info.sqlite.busy_timeout: must be at least 1ms",
 		},
 	}
 
