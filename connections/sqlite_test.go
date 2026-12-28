@@ -226,10 +226,10 @@ func TestNewDatabaseConnectionSQLiteRejectsReplicasAndFailover(t *testing.T) {
 		{
 			name: "unsupported driver",
 			info: &DatabaseInfo{
-				DriverName: "postgres",
+				DriverName: "oracle",
 				DBName:     dbPath,
 			},
-			wantErr: `database_info.driver_name: unsupported driver "postgres", supported: mysql, sqlite`,
+			wantErr: `database_info.driver_name: unsupported driver "oracle", supported: mysql, postgres, sqlite`,
 		},
 		{
 			name: "empty db",

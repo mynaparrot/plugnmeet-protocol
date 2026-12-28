@@ -116,13 +116,123 @@ func TestValidateDatabaseInfoDrivers(t *testing.T) {
 		},
 		{
 			name:    "unsupported driver",
-			info:    &DatabaseInfo{DriverName: "postgres", Host: "localhost", Port: 5432, DBName: "plugnmeet"},
-			wantErr: `database_info.driver_name: unsupported driver "postgres", supported: mysql, sqlite`,
+			info:    &DatabaseInfo{DriverName: "oracle", Host: "localhost", Port: 1521, DBName: "plugnmeet"},
+			wantErr: `database_info.driver_name: unsupported driver "oracle", supported: mysql, postgres, sqlite`,
 		},
 		{
 			name:    "unsupported driver with whitespace and case",
 			info:    &DatabaseInfo{DriverName: " MariaDB ", DBName: "plugnmeet"},
-			wantErr: `database_info.driver_name: unsupported driver " MariaDB ", supported: mysql, sqlite`,
+			wantErr: `database_info.driver_name: unsupported driver " MariaDB ", supported: mysql, postgres, sqlite`,
+		},
+		{
+			name: "postgres valid minimal",
+			info: &DatabaseInfo{DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet"},
+		},
+		{
+			name: "postgresql alias valid",
+			info: &DatabaseInfo{DriverName: "PostgreSQL", Host: "pg.local", Port: 5432, DBName: "plugnmeet"},
+		},
+		{
+			name: "postgres valid with ssl_mode and replicas",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres,
+				Host:       "pg.local",
+				Port:       5432,
+				DBName:     "plugnmeet",
+				SSLMode:    strPtr("require"),
+				Replicas: []ReplicaDBInfo{
+					{Host: "replica.local"},
+					{Host: "replica2.local", Port: 5433, Username: "reader", Password: "secret", SSLMode: strPtr("verify-full")},
+				},
+			},
+		},
+		{
+			name:    "postgres missing host",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Port: 5432, DBName: "plugnmeet"},
+			wantErr: "database_info.host: required",
+		},
+		{
+			name:    "postgres blank host",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Host: "  ", Port: 5432, DBName: "plugnmeet"},
+			wantErr: "database_info.host: required",
+		},
+		{
+			name:    "postgres missing port",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Host: "pg.local", DBName: "plugnmeet"},
+			wantErr: "database_info.port: port 0 must be between 1 and 65535",
+		},
+		{
+			name:    "postgres invalid port",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Host: "pg.local", Port: 70000, DBName: "plugnmeet"},
+			wantErr: "database_info.port: port 70000 must be between 1 and 65535",
+		},
+		{
+			name:    "postgres missing db",
+			info:    &DatabaseInfo{DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432},
+			wantErr: "database_info.db: required",
+		},
+		{
+			name: "postgres invalid ssl_mode",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				SSLMode: strPtr("bogus"),
+			},
+			wantErr: `database_info.ssl_mode: unsupported value "bogus"`,
+		},
+		{
+			name: "postgres replica missing host",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Replicas: []ReplicaDBInfo{{Host: "replica.local"}, {Port: 5433}},
+			},
+			wantErr: "database_info.replicas[1].host: required",
+		},
+		{
+			name: "postgres replica invalid port",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Replicas: []ReplicaDBInfo{{Host: "replica.local", Port: -1}},
+			},
+			wantErr: "database_info.replicas[0].port: port -1 must be between 1 and 65535",
+		},
+		{
+			name: "postgres replica invalid ssl_mode",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Replicas: []ReplicaDBInfo{{Host: "replica.local", SSLMode: strPtr("bogus")}},
+			},
+			wantErr: `database_info.replicas[0].ssl_mode: unsupported value "bogus"`,
+		},
+		{
+			name: "postgres rejects failover hosts",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Failover: &FailoverSettings{Hosts: []ReplicaDBInfo{{Host: "db2.local", Port: 5432}}},
+			},
+			wantErr: "database_info.failover: not supported with postgres driver; use Patroni/HAProxy or Pgpool-II",
+		},
+		{
+			name: "postgres rejects galera_check",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Failover: &FailoverSettings{GaleraCheck: boolPtr(false)},
+			},
+			wantErr: "database_info.failover: not supported with postgres driver; use Patroni/HAProxy or Pgpool-II",
+		},
+		{
+			name: "postgres allows empty failover settings",
+			info: &DatabaseInfo{
+				DriverName: DriverNamePostgres, Host: "pg.local", Port: 5432, DBName: "plugnmeet",
+				Failover: &FailoverSettings{},
+			},
+		},
+		{
+			name: "mysql still accepts failover and ignores ssl_mode",
+			info: &DatabaseInfo{
+				DriverName: DriverNameMySQL, Host: "localhost", Port: 3306, DBName: "plugnmeet",
+				SSLMode:  strPtr("bogus"),
+				Failover: &FailoverSettings{Hosts: []ReplicaDBInfo{{Host: "db2.local"}}, GaleraCheck: boolPtr(true)},
+			},
 		},
 		{
 			name: "sqlite valid minimal",
