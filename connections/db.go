@@ -9,6 +9,7 @@ import (
 
 	"github.com/sirupsen/logrus"
 	"gorm.io/driver/mysql"
+	"gorm.io/driver/postgres"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -58,6 +59,13 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 	driverName := info.Driver()
 	switch driverName {
 	case DriverNameMySQL:
+	case DriverNamePostgres:
+		if strings.TrimSpace(info.DBName) == "" {
+			return nil, fmt.Errorf("database_info.db: required")
+		}
+		if failoverConfigured(info.Failover) {
+			return nil, fmt.Errorf("database_info.failover: not supported with postgres driver; use Patroni/HAProxy or Pgpool-II")
+		}
 	case DriverNameSQLite:
 		if strings.TrimSpace(info.DBName) == "" {
 			return nil, fmt.Errorf("database_info.db: required")
@@ -69,8 +77,8 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 			return nil, fmt.Errorf("database_info.failover: not supported with %s driver", DriverNameSQLite)
 		}
 	default:
-		return nil, fmt.Errorf("database_info.driver_name: unsupported driver %q, supported: %s, %s",
-			info.DriverName, DriverNameMySQL, DriverNameSQLite)
+		return nil, fmt.Errorf("database_info.driver_name: unsupported driver %q, supported: %s, %s, %s",
+			info.DriverName, DriverNameMySQL, DriverNamePostgres, DriverNameSQLite)
 	}
 
 	charset := "utf8mb4"
@@ -101,10 +109,18 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 		maxOpenConns = 1
 	}
 
+	postgresSSLMode := ""
+	if info.SSLMode != nil {
+		postgresSSLMode = *info.SSLMode
+	}
+
 	var dsn string
-	if driverName == DriverNameSQLite {
+	switch driverName {
+	case DriverNameSQLite:
 		dsn = BuildSQLiteDSN(info)
-	} else {
+	case DriverNamePostgres:
+		dsn = buildPostgresDSN(info, nil, postgresSSLMode, connectTimeout, o.defaultTimezone)
+	default:
 		dsn = BuildMySQLDSN(info, charset, loc, connectTimeout)
 	}
 
@@ -164,6 +180,8 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 		} else {
 			db, err = gorm.Open(mysql.New(mysql.Config{DSN: dsn}), cnf)
 		}
+	case DriverNamePostgres:
+		db, err = gorm.Open(postgres.New(postgres.Config{DSN: dsn}), cnf)
 	case DriverNameSQLite:
 		db, err = gorm.Open(sqlite.Open(dsn), cnf)
 	}
@@ -193,6 +211,12 @@ func NewDatabaseConnection(ctx context.Context, info *DatabaseInfo, ll *logrus.L
 			}
 			if r.Port == 0 {
 				r.Port = info.Port
+			}
+
+			if driverName == DriverNamePostgres {
+				replicaDsn := buildPostgresDSN(info, &r, postgresSSLMode, connectTimeout, o.defaultTimezone)
+				replicaDialectors = append(replicaDialectors, postgres.Open(replicaDsn))
+				continue
 			}
 
 			replicaDsn := BuildMySQLReplicaDSN(info, r, charset, loc, connectTimeout)

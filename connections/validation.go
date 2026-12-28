@@ -18,13 +18,15 @@ func (d *DatabaseInfo) Validate() error {
 	switch driver {
 	case DriverNameMySQL:
 		// existing MySQL behaviour and error strings are unchanged
+	case DriverNamePostgres:
+		return d.validatePostgres()
 	case DriverNameSQLite:
 		if err := d.validateSQLite(); err != nil {
 			return err
 		}
 	default:
-		return fmt.Errorf("database_info.driver_name: unsupported driver %q, supported: %s, %s",
-			d.DriverName, DriverNameMySQL, DriverNameSQLite)
+		return fmt.Errorf("database_info.driver_name: unsupported driver %q, supported: %s, %s, %s",
+			d.DriverName, DriverNameMySQL, DriverNamePostgres, DriverNameSQLite)
 	}
 
 	if driver == DriverNameMySQL {
@@ -65,6 +67,63 @@ func (d *DatabaseInfo) Validate() error {
 		}
 	}
 	return nil
+}
+
+// validatePostgres validates PostgreSQL-specific settings. Failover is
+// rejected because PostgreSQL has no Galera analogue; HA is expected to be
+// provided by Patroni+HAProxy or Pgpool-II in front of a single primary
+// endpoint.
+func (d *DatabaseInfo) validatePostgres() error {
+	if strings.TrimSpace(d.Host) == "" {
+		return fmt.Errorf("database_info.host: required")
+	}
+	if err := validatePort("database_info.port", int(d.Port)); err != nil {
+		return err
+	}
+	if strings.TrimSpace(d.DBName) == "" {
+		return fmt.Errorf("database_info.db: required")
+	}
+	if d.SSLMode != nil {
+		if err := validatePostgresSSLMode("database_info.ssl_mode", *d.SSLMode); err != nil {
+			return err
+		}
+	}
+	for i, r := range d.Replicas {
+		if strings.TrimSpace(r.Host) == "" {
+			return fmt.Errorf("database_info.replicas[%d].host: required", i)
+		}
+		if r.Port != 0 {
+			if err := validatePort(fmt.Sprintf("database_info.replicas[%d].port", i), int(r.Port)); err != nil {
+				return err
+			}
+		}
+		if r.SSLMode != nil {
+			if err := validatePostgresSSLMode(fmt.Sprintf("database_info.replicas[%d].ssl_mode", i), *r.SSLMode); err != nil {
+				return err
+			}
+		}
+	}
+	if failoverConfigured(d.Failover) {
+		return fmt.Errorf("database_info.failover: not supported with postgres driver; use Patroni/HAProxy or Pgpool-II")
+	}
+	return nil
+}
+
+// validatePostgresSSLMode ensures the sslmode is one of the libpq values.
+// An empty value is allowed and means the default ("prefer").
+func validatePostgresSSLMode(field, mode string) error {
+	if strings.TrimSpace(mode) == "" {
+		return nil
+	}
+	if !isSupportedPostgresSSLMode(mode) {
+		return fmt.Errorf("%s: unsupported value %q", field, mode)
+	}
+	return nil
+}
+
+// failoverConfigured reports whether any failover settings are present.
+func failoverConfigured(f *FailoverSettings) bool {
+	return f != nil && (len(f.Hosts) > 0 || f.GaleraCheck != nil)
 }
 
 // validateSQLite validates SQLite-specific settings and rejects MySQL-only
