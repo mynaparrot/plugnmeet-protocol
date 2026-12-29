@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/mynaparrot/plugnmeet-protocol/compare/v1.7.0...v1.7.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* added template features proto ([6979644](https://github.com/mynaparrot/plugnmeet-protocol/commit/6979644b1e32efe4d3fb169429d5ed598f622e5b))
+
 ## [1.7.0](https://github.com/mynaparrot/plugnmeet-protocol/compare/v1.6.3...v1.7.0) (2026-12-21)
 
 
