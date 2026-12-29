@@ -251,3 +251,8 @@ message EnableSipDialInReq {
   string room_id = 1;
   bool hide_phone_number = 2;
 }
+
+message UpdateRoomTemplateReq {
+  string room_id = 1;
+  string template_id = 2;
+}

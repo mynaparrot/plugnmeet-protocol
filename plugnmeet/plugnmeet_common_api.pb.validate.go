@@ -2887,3 +2887,109 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = EnableSipDialInReqValidationError{}
+
+// Validate checks the field values on UpdateRoomTemplateReq with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UpdateRoomTemplateReq) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UpdateRoomTemplateReq with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UpdateRoomTemplateReqMultiError, or nil if none found.
+func (m *UpdateRoomTemplateReq) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UpdateRoomTemplateReq) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for RoomId
+
+	// no validation rules for TemplateId
+
+	if len(errors) > 0 {
+		return UpdateRoomTemplateReqMultiError(errors)
+	}
+
+	return nil
+}
+
+// UpdateRoomTemplateReqMultiError is an error wrapping multiple validation
+// errors returned by UpdateRoomTemplateReq.ValidateAll() if the designated
+// constraints aren't met.
+type UpdateRoomTemplateReqMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UpdateRoomTemplateReqMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UpdateRoomTemplateReqMultiError) AllErrors() []error { return m }
+
+// UpdateRoomTemplateReqValidationError is the validation error returned by
+// UpdateRoomTemplateReq.Validate if the designated constraints aren't met.
+type UpdateRoomTemplateReqValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UpdateRoomTemplateReqValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UpdateRoomTemplateReqValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UpdateRoomTemplateReqValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UpdateRoomTemplateReqValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UpdateRoomTemplateReqValidationError) ErrorName() string {
+	return "UpdateRoomTemplateReqValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UpdateRoomTemplateReqValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUpdateRoomTemplateReq.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UpdateRoomTemplateReqValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UpdateRoomTemplateReqValidationError{}

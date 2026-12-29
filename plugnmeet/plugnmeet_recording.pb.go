@@ -372,6 +372,7 @@ type RecorderBotOptions struct {
 	EnableAutoCloseChatPanel bool `protobuf:"varint,1,opt,name=enable_auto_close_chat_panel,json=enableAutoCloseChatPanel,proto3" json:"enable_auto_close_chat_panel,omitempty"`
 	// duration in seconds. After this duration, the chat panel will be closed.
 	DurationAfterLastMessage *uint32 `protobuf:"varint,2,opt,name=duration_after_last_message,json=durationAfterLastMessage,proto3,oneof" json:"duration_after_last_message,omitempty"`
+	TemplateId               *string `protobuf:"bytes,3,opt,name=template_id,json=templateId,proto3,oneof" json:"template_id,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -418,6 +419,13 @@ func (x *RecorderBotOptions) GetDurationAfterLastMessage() uint32 {
 		return *x.DurationAfterLastMessage
 	}
 	return 0
+}
+
+func (x *RecorderBotOptions) GetTemplateId() string {
+	if x != nil && x.TemplateId != nil {
+		return *x.TemplateId
+	}
+	return ""
 }
 
 var File_plugnmeet_recording_proto protoreflect.FileDescriptor
@@ -470,11 +478,14 @@ const file_plugnmeet_recording_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\b\n" +
 	"\x06_titleB\x0e\n" +
-	"\f_description\"\xb8\x01\n" +
+	"\f_description\"\xee\x01\n" +
 	"\x12RecorderBotOptions\x12>\n" +
 	"\x1cenable_auto_close_chat_panel\x18\x01 \x01(\bR\x18enableAutoCloseChatPanel\x12B\n" +
-	"\x1bduration_after_last_message\x18\x02 \x01(\rH\x00R\x18durationAfterLastMessage\x88\x01\x01B\x1e\n" +
-	"\x1c_duration_after_last_messageB\xa0\x01\n" +
+	"\x1bduration_after_last_message\x18\x02 \x01(\rH\x00R\x18durationAfterLastMessage\x88\x01\x01\x12$\n" +
+	"\vtemplate_id\x18\x03 \x01(\tH\x01R\n" +
+	"templateId\x88\x01\x01B\x1e\n" +
+	"\x1c_duration_after_last_messageB\x0e\n" +
+	"\f_template_idB\xa0\x01\n" +
 	"\rcom.plugnmeetB\x17PlugnmeetRecordingProtoP\x01Z2github.com/mynaparrot/plugnmeet-protocol/plugnmeet\xa2\x02\x03PXX\xaa\x02\tPlugnmeet\xca\x02\tPlugnmeet\xe2\x02\x15Plugnmeet\\GPBMetadata\xea\x02\tPlugnmeetb\x06proto3"
 
 var (

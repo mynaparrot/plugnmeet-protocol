@@ -2204,6 +2204,58 @@ func (x *EnableSipDialInReq) GetHidePhoneNumber() bool {
 	return false
 }
 
+type UpdateRoomTemplateReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RoomId        string                 `protobuf:"bytes,1,opt,name=room_id,json=roomId,proto3" json:"room_id,omitempty"`
+	TemplateId    string                 `protobuf:"bytes,2,opt,name=template_id,json=templateId,proto3" json:"template_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateRoomTemplateReq) Reset() {
+	*x = UpdateRoomTemplateReq{}
+	mi := &file_plugnmeet_common_api_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateRoomTemplateReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateRoomTemplateReq) ProtoMessage() {}
+
+func (x *UpdateRoomTemplateReq) ProtoReflect() protoreflect.Message {
+	mi := &file_plugnmeet_common_api_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateRoomTemplateReq.ProtoReflect.Descriptor instead.
+func (*UpdateRoomTemplateReq) Descriptor() ([]byte, []int) {
+	return file_plugnmeet_common_api_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *UpdateRoomTemplateReq) GetRoomId() string {
+	if x != nil {
+		return x.RoomId
+	}
+	return ""
+}
+
+func (x *UpdateRoomTemplateReq) GetTemplateId() string {
+	if x != nil {
+		return x.TemplateId
+	}
+	return ""
+}
+
 var File_plugnmeet_common_api_proto protoreflect.FileDescriptor
 
 const file_plugnmeet_common_api_proto_rawDesc = "" +
@@ -2373,7 +2425,11 @@ const file_plugnmeet_common_api_proto_rawDesc = "" +
 	"\x05files\x18\x03 \x03(\v2#.plugnmeet.RoomUploadedFileMetadataR\x05files\"Y\n" +
 	"\x12EnableSipDialInReq\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12*\n" +
-	"\x11hide_phone_number\x18\x02 \x01(\bR\x0fhidePhoneNumber*\xcd\x02\n" +
+	"\x11hide_phone_number\x18\x02 \x01(\bR\x0fhidePhoneNumber\"Q\n" +
+	"\x15UpdateRoomTemplateReq\x12\x17\n" +
+	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x1f\n" +
+	"\vtemplate_id\x18\x02 \x01(\tR\n" +
+	"templateId*\xcd\x02\n" +
 	"\n" +
 	"StatusCode\x12\x12\n" +
 	"\x0eUNKNOWN_STATUS\x10\x00\x12\v\n" +
@@ -2435,7 +2491,7 @@ func file_plugnmeet_common_api_proto_rawDescGZIP() []byte {
 }
 
 var file_plugnmeet_common_api_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_plugnmeet_common_api_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_plugnmeet_common_api_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_plugnmeet_common_api_proto_goTypes = []any{
 	(StatusCode)(0),                      // 0: plugnmeet.StatusCode
 	(SwitchPresenterTask)(0),             // 1: plugnmeet.SwitchPresenterTask
@@ -2469,15 +2525,16 @@ var file_plugnmeet_common_api_proto_goTypes = []any{
 	(*GetRoomUploadedFilesReq)(nil),      // 29: plugnmeet.GetRoomUploadedFilesReq
 	(*GetRoomUploadedFilesRes)(nil),      // 30: plugnmeet.GetRoomUploadedFilesRes
 	(*EnableSipDialInReq)(nil),           // 31: plugnmeet.EnableSipDialInReq
-	(*NatsSubjects)(nil),                 // 32: plugnmeet.NatsSubjects
-	(ClientType)(0),                      // 33: plugnmeet.ClientType
-	(DataMsgBodyType)(0),                 // 34: plugnmeet.DataMsgBodyType
+	(*UpdateRoomTemplateReq)(nil),        // 32: plugnmeet.UpdateRoomTemplateReq
+	(*NatsSubjects)(nil),                 // 33: plugnmeet.NatsSubjects
+	(ClientType)(0),                      // 34: plugnmeet.ClientType
+	(DataMsgBodyType)(0),                 // 35: plugnmeet.DataMsgBodyType
 }
 var file_plugnmeet_common_api_proto_depIdxs = []int32{
 	0,  // 0: plugnmeet.CommonResponse.status_code:type_name -> plugnmeet.StatusCode
-	32, // 1: plugnmeet.VerifyTokenRes.nats_subjects:type_name -> plugnmeet.NatsSubjects
-	33, // 2: plugnmeet.VerifyTokenRes.client_type:type_name -> plugnmeet.ClientType
-	34, // 3: plugnmeet.DataMessageReq.msg_body_type:type_name -> plugnmeet.DataMsgBodyType
+	33, // 1: plugnmeet.VerifyTokenRes.nats_subjects:type_name -> plugnmeet.NatsSubjects
+	34, // 2: plugnmeet.VerifyTokenRes.client_type:type_name -> plugnmeet.ClientType
+	35, // 3: plugnmeet.DataMessageReq.msg_body_type:type_name -> plugnmeet.DataMsgBodyType
 	1,  // 4: plugnmeet.SwitchPresenterReq.task:type_name -> plugnmeet.SwitchPresenterTask
 	2,  // 5: plugnmeet.ExternalMediaPlayerReq.task:type_name -> plugnmeet.ExternalMediaPlayerTask
 	3,  // 6: plugnmeet.ExternalDisplayLinkReq.task:type_name -> plugnmeet.ExternalDisplayLinkTask
@@ -2517,7 +2574,7 @@ func file_plugnmeet_common_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plugnmeet_common_api_proto_rawDesc), len(file_plugnmeet_common_api_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   25,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

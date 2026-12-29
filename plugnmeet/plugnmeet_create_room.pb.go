@@ -267,7 +267,8 @@ type RoomCreateFeatures struct {
 	InsightsFeatures             *InsightsFeatures             `protobuf:"bytes,24,opt,name=insights_features,json=insightsFeatures,proto3" json:"insights_features,omitempty"`
 	SipDialInFeatures            *SipDialInFeatures            `protobuf:"bytes,25,opt,name=sip_dial_in_features,json=sipDialInFeatures,proto3" json:"sip_dial_in_features,omitempty"`
 	ExternalBroadcastingFeatures *ExternalBroadcastingFeatures `protobuf:"bytes,26,opt,name=external_broadcasting_features,json=externalBroadcastingFeatures,proto3" json:"external_broadcasting_features,omitempty"`
-	CountdownTimerFeatures       *CountdownTimerFeatures       `protobuf:"bytes,28,opt,name=countdown_timer_features,json=countdownTimerFeatures,proto3" json:"countdown_timer_features,omitempty"` // next ID: 29
+	CountdownTimerFeatures       *CountdownTimerFeatures       `protobuf:"bytes,28,opt,name=countdown_timer_features,json=countdownTimerFeatures,proto3" json:"countdown_timer_features,omitempty"`
+	TemplateFeatures             *TemplateFeatures             `protobuf:"bytes,29,opt,name=template_features,json=templateFeatures,proto3" json:"template_features,omitempty"` // next ID: 30
 	unknownFields                protoimpl.UnknownFields
 	sizeCache                    protoimpl.SizeCache
 }
@@ -487,6 +488,13 @@ func (x *RoomCreateFeatures) GetExternalBroadcastingFeatures() *ExternalBroadcas
 func (x *RoomCreateFeatures) GetCountdownTimerFeatures() *CountdownTimerFeatures {
 	if x != nil {
 		return x.CountdownTimerFeatures
+	}
+	return nil
+}
+
+func (x *RoomCreateFeatures) GetTemplateFeatures() *TemplateFeatures {
+	if x != nil {
+		return x.TemplateFeatures
 	}
 	return nil
 }
@@ -1597,6 +1605,74 @@ func (x *CountdownTimerFeatures) GetStartedBy() string {
 	return ""
 }
 
+type TemplateFeatures struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	TemplateId           string                 `protobuf:"bytes,1,opt,name=template_id,json=templateId,proto3" json:"template_id,omitempty"`
+	DisableRuntimeChange bool                   `protobuf:"varint,2,opt,name=disable_runtime_change,json=disableRuntimeChange,proto3" json:"disable_runtime_change,omitempty"`
+	LockForUsers         bool                   `protobuf:"varint,3,opt,name=lock_for_users,json=lockForUsers,proto3" json:"lock_for_users,omitempty"`
+	Revision             uint64                 `protobuf:"varint,4,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *TemplateFeatures) Reset() {
+	*x = TemplateFeatures{}
+	mi := &file_plugnmeet_create_room_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TemplateFeatures) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TemplateFeatures) ProtoMessage() {}
+
+func (x *TemplateFeatures) ProtoReflect() protoreflect.Message {
+	mi := &file_plugnmeet_create_room_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TemplateFeatures.ProtoReflect.Descriptor instead.
+func (*TemplateFeatures) Descriptor() ([]byte, []int) {
+	return file_plugnmeet_create_room_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *TemplateFeatures) GetTemplateId() string {
+	if x != nil {
+		return x.TemplateId
+	}
+	return ""
+}
+
+func (x *TemplateFeatures) GetDisableRuntimeChange() bool {
+	if x != nil {
+		return x.DisableRuntimeChange
+	}
+	return false
+}
+
+func (x *TemplateFeatures) GetLockForUsers() bool {
+	if x != nil {
+		return x.LockForUsers
+	}
+	return false
+}
+
+func (x *TemplateFeatures) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
 type CopyrightConf struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Display       bool                   `protobuf:"varint,1,opt,name=display,proto3" json:"display,omitempty"`
@@ -1607,7 +1683,7 @@ type CopyrightConf struct {
 
 func (x *CopyrightConf) Reset() {
 	*x = CopyrightConf{}
-	mi := &file_plugnmeet_create_room_proto_msgTypes[18]
+	mi := &file_plugnmeet_create_room_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1619,7 +1695,7 @@ func (x *CopyrightConf) String() string {
 func (*CopyrightConf) ProtoMessage() {}
 
 func (x *CopyrightConf) ProtoReflect() protoreflect.Message {
-	mi := &file_plugnmeet_create_room_proto_msgTypes[18]
+	mi := &file_plugnmeet_create_room_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1632,7 +1708,7 @@ func (x *CopyrightConf) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CopyrightConf.ProtoReflect.Descriptor instead.
 func (*CopyrightConf) Descriptor() ([]byte, []int) {
-	return file_plugnmeet_create_room_proto_rawDescGZIP(), []int{18}
+	return file_plugnmeet_create_room_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CopyrightConf) GetDisplay() bool {
@@ -1662,7 +1738,7 @@ type CreateRoomRes struct {
 
 func (x *CreateRoomRes) Reset() {
 	*x = CreateRoomRes{}
-	mi := &file_plugnmeet_create_room_proto_msgTypes[19]
+	mi := &file_plugnmeet_create_room_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1674,7 +1750,7 @@ func (x *CreateRoomRes) String() string {
 func (*CreateRoomRes) ProtoMessage() {}
 
 func (x *CreateRoomRes) ProtoReflect() protoreflect.Message {
-	mi := &file_plugnmeet_create_room_proto_msgTypes[19]
+	mi := &file_plugnmeet_create_room_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1687,7 +1763,7 @@ func (x *CreateRoomRes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRoomRes.ProtoReflect.Descriptor instead.
 func (*CreateRoomRes) Descriptor() ([]byte, []int) {
-	return file_plugnmeet_create_room_proto_rawDescGZIP(), []int{19}
+	return file_plugnmeet_create_room_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CreateRoomRes) GetStatus() bool {
@@ -1768,7 +1844,7 @@ const file_plugnmeet_create_room_proto_rawDesc = "" +
 	"\x10_welcome_messageB\x0e\n" +
 	"\f_webhook_urlB\r\n" +
 	"\v_logout_urlB\x0e\n" +
-	"\f_metadata_id\"\xb7\x0f\n" +
+	"\f_metadata_id\"\x81\x10\n" +
 	"\x12RoomCreateFeatures\x12#\n" +
 	"\rallow_webcams\x18\x01 \x01(\bR\fallowWebcams\x12\"\n" +
 	"\rmute_on_start\x18\x02 \x01(\bR\vmuteOnStart\x12,\n" +
@@ -1797,7 +1873,8 @@ const file_plugnmeet_create_room_proto_rawDesc = "" +
 	"\x11insights_features\x18\x18 \x01(\v2\x1b.plugnmeet.InsightsFeaturesR\x10insightsFeatures\x12M\n" +
 	"\x14sip_dial_in_features\x18\x19 \x01(\v2\x1c.plugnmeet.SipDialInFeaturesR\x11sipDialInFeatures\x12m\n" +
 	"\x1eexternal_broadcasting_features\x18\x1a \x01(\v2'.plugnmeet.ExternalBroadcastingFeaturesR\x1cexternalBroadcastingFeatures\x12[\n" +
-	"\x18countdown_timer_features\x18\x1c \x01(\v2!.plugnmeet.CountdownTimerFeaturesR\x16countdownTimerFeaturesB\x10\n" +
+	"\x18countdown_timer_features\x18\x1c \x01(\v2!.plugnmeet.CountdownTimerFeaturesR\x16countdownTimerFeatures\x12H\n" +
+	"\x11template_features\x18\x1d \x01(\v2\x1b.plugnmeet.TemplateFeaturesR\x10templateFeaturesB\x10\n" +
 	"\x0e_room_durationB\x13\n" +
 	"\x11_allow_virtual_bgB\x13\n" +
 	"\x11_allow_raise_handB\x12\n" +
@@ -1923,7 +2000,13 @@ const file_plugnmeet_create_room_proto_rawDesc = "" +
 	"\x11remaining_seconds\x18\x06 \x01(\rB\a\xbaH\x04*\x02\b\x00R\x10remainingSeconds\x12t\n" +
 	"\n" +
 	"started_by\x18\a \x01(\tBU\xbaHR\xba\x01O\n" +
-	"\x10started_by_empty\x12'started_by should not contain any value\x1a\x12this.matches('^$')R\tstartedBy\"=\n" +
+	"\x10started_by_empty\x12'started_by should not contain any value\x1a\x12this.matches('^$')R\tstartedBy\"\xb4\x01\n" +
+	"\x10TemplateFeatures\x12\x1f\n" +
+	"\vtemplate_id\x18\x01 \x01(\tR\n" +
+	"templateId\x124\n" +
+	"\x16disable_runtime_change\x18\x02 \x01(\bR\x14disableRuntimeChange\x12$\n" +
+	"\x0elock_for_users\x18\x03 \x01(\bR\flockForUsers\x12#\n" +
+	"\brevision\x18\x04 \x01(\x04B\a\xbaH\x042\x02\b\x00R\brevision\"=\n" +
 	"\rCopyrightConf\x12\x18\n" +
 	"\adisplay\x18\x01 \x01(\bR\adisplay\x12\x12\n" +
 	"\x04text\x18\x03 \x01(\tR\x04text\"\xd3\x01\n" +
@@ -1950,7 +2033,7 @@ func file_plugnmeet_create_room_proto_rawDescGZIP() []byte {
 	return file_plugnmeet_create_room_proto_rawDescData
 }
 
-var file_plugnmeet_create_room_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_plugnmeet_create_room_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_plugnmeet_create_room_proto_goTypes = []any{
 	(*CreateRoomReq)(nil),                // 0: plugnmeet.CreateRoomReq
 	(*RoomMetadata)(nil),                 // 1: plugnmeet.RoomMetadata
@@ -1970,22 +2053,23 @@ var file_plugnmeet_create_room_proto_goTypes = []any{
 	(*PollsFeatures)(nil),                // 15: plugnmeet.PollsFeatures
 	(*SipDialInFeatures)(nil),            // 16: plugnmeet.SipDialInFeatures
 	(*CountdownTimerFeatures)(nil),       // 17: plugnmeet.CountdownTimerFeatures
-	(*CopyrightConf)(nil),                // 18: plugnmeet.CopyrightConf
-	(*CreateRoomRes)(nil),                // 19: plugnmeet.CreateRoomRes
-	nil,                                  // 20: plugnmeet.RoomMetadata.ExtraDataEntry
-	(*LockSettings)(nil),                 // 21: plugnmeet.LockSettings
-	(*InsightsFeatures)(nil),             // 22: plugnmeet.InsightsFeatures
-	(*RecorderBotOptions)(nil),           // 23: plugnmeet.RecorderBotOptions
-	(IngressInput)(0),                    // 24: plugnmeet.IngressInput
-	(StatusCode)(0),                      // 25: plugnmeet.StatusCode
-	(*ActiveRoomInfo)(nil),               // 26: plugnmeet.ActiveRoomInfo
+	(*TemplateFeatures)(nil),             // 18: plugnmeet.TemplateFeatures
+	(*CopyrightConf)(nil),                // 19: plugnmeet.CopyrightConf
+	(*CreateRoomRes)(nil),                // 20: plugnmeet.CreateRoomRes
+	nil,                                  // 21: plugnmeet.RoomMetadata.ExtraDataEntry
+	(*LockSettings)(nil),                 // 22: plugnmeet.LockSettings
+	(*InsightsFeatures)(nil),             // 23: plugnmeet.InsightsFeatures
+	(*RecorderBotOptions)(nil),           // 24: plugnmeet.RecorderBotOptions
+	(IngressInput)(0),                    // 25: plugnmeet.IngressInput
+	(StatusCode)(0),                      // 26: plugnmeet.StatusCode
+	(*ActiveRoomInfo)(nil),               // 27: plugnmeet.ActiveRoomInfo
 }
 var file_plugnmeet_create_room_proto_depIdxs = []int32{
 	1,  // 0: plugnmeet.CreateRoomReq.metadata:type_name -> plugnmeet.RoomMetadata
 	2,  // 1: plugnmeet.RoomMetadata.room_features:type_name -> plugnmeet.RoomCreateFeatures
-	21, // 2: plugnmeet.RoomMetadata.default_lock_settings:type_name -> plugnmeet.LockSettings
-	18, // 3: plugnmeet.RoomMetadata.copyright_conf:type_name -> plugnmeet.CopyrightConf
-	20, // 4: plugnmeet.RoomMetadata.extra_data:type_name -> plugnmeet.RoomMetadata.ExtraDataEntry
+	22, // 2: plugnmeet.RoomMetadata.default_lock_settings:type_name -> plugnmeet.LockSettings
+	19, // 3: plugnmeet.RoomMetadata.copyright_conf:type_name -> plugnmeet.CopyrightConf
+	21, // 4: plugnmeet.RoomMetadata.extra_data:type_name -> plugnmeet.RoomMetadata.ExtraDataEntry
 	12, // 5: plugnmeet.RoomCreateFeatures.recording_features:type_name -> plugnmeet.RecordingFeatures
 	3,  // 6: plugnmeet.RoomCreateFeatures.chat_features:type_name -> plugnmeet.ChatFeatures
 	4,  // 7: plugnmeet.RoomCreateFeatures.shared_note_pad_features:type_name -> plugnmeet.SharedNotePadFeatures
@@ -1997,21 +2081,22 @@ var file_plugnmeet_create_room_proto_depIdxs = []int32{
 	13, // 13: plugnmeet.RoomCreateFeatures.ingress_features:type_name -> plugnmeet.IngressFeatures
 	14, // 14: plugnmeet.RoomCreateFeatures.end_to_end_encryption_features:type_name -> plugnmeet.EndToEndEncryptionFeatures
 	15, // 15: plugnmeet.RoomCreateFeatures.polls_features:type_name -> plugnmeet.PollsFeatures
-	22, // 16: plugnmeet.RoomCreateFeatures.insights_features:type_name -> plugnmeet.InsightsFeatures
+	23, // 16: plugnmeet.RoomCreateFeatures.insights_features:type_name -> plugnmeet.InsightsFeatures
 	16, // 17: plugnmeet.RoomCreateFeatures.sip_dial_in_features:type_name -> plugnmeet.SipDialInFeatures
 	11, // 18: plugnmeet.RoomCreateFeatures.external_broadcasting_features:type_name -> plugnmeet.ExternalBroadcastingFeatures
 	17, // 19: plugnmeet.RoomCreateFeatures.countdown_timer_features:type_name -> plugnmeet.CountdownTimerFeatures
-	8,  // 20: plugnmeet.BreakoutRoomFeatures.preassigned_rooms:type_name -> plugnmeet.PreassignedBreakoutRoom
-	23, // 21: plugnmeet.ExternalBroadcastingFeatures.recorder_bot_options:type_name -> plugnmeet.RecorderBotOptions
-	23, // 22: plugnmeet.RecordingFeatures.recorder_bot_options:type_name -> plugnmeet.RecorderBotOptions
-	24, // 23: plugnmeet.IngressFeatures.input_type:type_name -> plugnmeet.IngressInput
-	25, // 24: plugnmeet.CreateRoomRes.status_code:type_name -> plugnmeet.StatusCode
-	26, // 25: plugnmeet.CreateRoomRes.room_info:type_name -> plugnmeet.ActiveRoomInfo
-	26, // [26:26] is the sub-list for method output_type
-	26, // [26:26] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	18, // 20: plugnmeet.RoomCreateFeatures.template_features:type_name -> plugnmeet.TemplateFeatures
+	8,  // 21: plugnmeet.BreakoutRoomFeatures.preassigned_rooms:type_name -> plugnmeet.PreassignedBreakoutRoom
+	24, // 22: plugnmeet.ExternalBroadcastingFeatures.recorder_bot_options:type_name -> plugnmeet.RecorderBotOptions
+	24, // 23: plugnmeet.RecordingFeatures.recorder_bot_options:type_name -> plugnmeet.RecorderBotOptions
+	25, // 24: plugnmeet.IngressFeatures.input_type:type_name -> plugnmeet.IngressInput
+	26, // 25: plugnmeet.CreateRoomRes.status_code:type_name -> plugnmeet.StatusCode
+	27, // 26: plugnmeet.CreateRoomRes.room_info:type_name -> plugnmeet.ActiveRoomInfo
+	27, // [27:27] is the sub-list for method output_type
+	27, // [27:27] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_plugnmeet_create_room_proto_init() }
@@ -2036,14 +2121,14 @@ func file_plugnmeet_create_room_proto_init() {
 	file_plugnmeet_create_room_proto_msgTypes[12].OneofWrappers = []any{}
 	file_plugnmeet_create_room_proto_msgTypes[14].OneofWrappers = []any{}
 	file_plugnmeet_create_room_proto_msgTypes[16].OneofWrappers = []any{}
-	file_plugnmeet_create_room_proto_msgTypes[19].OneofWrappers = []any{}
+	file_plugnmeet_create_room_proto_msgTypes[20].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plugnmeet_create_room_proto_rawDesc), len(file_plugnmeet_create_room_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   21,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

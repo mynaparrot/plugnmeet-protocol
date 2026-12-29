@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/mynaparrot/plugnmeet-protocol/plugnmeet"
 	"google.golang.org/protobuf/proto"
@@ -503,5 +504,56 @@ func TestSetDefaultRoomSettingsConcurrentSharedSettings(t *testing.T) {
 	}
 	if !reflect.DeepEqual(settingsBefore, s) {
 		t.Fatalf("shared settings changed: got %+v, want %+v", s, settingsBefore)
+	}
+}
+
+func TestPrepareDefaultRoomFeaturesOwnsTemplateRevision(t *testing.T) {
+	tests := []struct {
+		name             string
+		features         *plugnmeet.TemplateFeatures
+		wantTemplateId   string
+		wantDisable      bool
+		wantLockForUsers bool
+	}{
+		{name: "initializes missing template features"},
+		{
+			name: "overwrites caller revision",
+			features: &plugnmeet.TemplateFeatures{
+				TemplateId:           "stage",
+				DisableRuntimeChange: true,
+				LockForUsers:         true,
+				Revision:             42,
+			},
+			wantTemplateId:   "stage",
+			wantDisable:      true,
+			wantLockForUsers: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := &plugnmeet.CreateRoomReq{
+				RoomId: "room-1",
+				Metadata: &plugnmeet.RoomMetadata{
+					RoomFeatures: &plugnmeet.RoomCreateFeatures{TemplateFeatures: tt.features},
+				},
+			}
+
+			before := uint64(time.Now().UnixMilli())
+			PrepareDefaultRoomFeatures(r)
+			after := uint64(time.Now().UnixMilli())
+
+			got := r.Metadata.RoomFeatures.TemplateFeatures
+			if got == nil {
+				t.Fatal("TemplateFeatures is nil")
+			}
+			if got.Revision < before || got.Revision > after {
+				t.Fatalf("revision = %d, want server time between %d and %d", got.Revision, before, after)
+			}
+			if got.TemplateId != tt.wantTemplateId || got.DisableRuntimeChange != tt.wantDisable || got.LockForUsers != tt.wantLockForUsers {
+				t.Fatalf("TemplateFeatures = %+v, want template=%q disable=%v lock=%v",
+					got, tt.wantTemplateId, tt.wantDisable, tt.wantLockForUsers)
+			}
+		})
 	}
 }

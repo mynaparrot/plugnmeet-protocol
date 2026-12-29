@@ -603,6 +603,10 @@ func (m *RecorderBotOptions) validate(all bool) error {
 		// no validation rules for DurationAfterLastMessage
 	}
 
+	if m.TemplateId != nil {
+		// no validation rules for TemplateId
+	}
+
 	if len(errors) > 0 {
 		return RecorderBotOptionsMultiError(errors)
 	}

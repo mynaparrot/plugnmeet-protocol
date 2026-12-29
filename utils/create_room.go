@@ -107,6 +107,9 @@ func PrepareDefaultRoomFeatures(r *plugnmeet.CreateRoomReq) {
 		rf.ExternalBroadcastingFeatures.IsAllowRtmp = false
 	}
 
+	// set initial template revision
+	rf.TemplateFeatures.Revision = uint64(time.Now().UnixMilli())
+
 	r.Metadata.StartedAt = uint64(time.Now().UTC().Unix())
 }
 

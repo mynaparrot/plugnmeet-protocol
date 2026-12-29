@@ -77,7 +77,8 @@ message RoomCreateFeatures {
   SipDialInFeatures sip_dial_in_features = 25;
   ExternalBroadcastingFeatures external_broadcasting_features = 26;
   CountdownTimerFeatures countdown_timer_features = 28;
-  // next ID: 29
+  TemplateFeatures template_features = 29;
+  // next ID: 30
 }
 
 message ChatFeatures {
@@ -264,6 +265,13 @@ message CountdownTimerFeatures {
     message: "started_by should not contain any value",
     expression: "this.matches('^$')"
   }];
+}
+
+message TemplateFeatures {
+  string template_id = 1;
+  bool disable_runtime_change = 2;
+  bool lock_for_users = 3;
+  uint64 revision = 4 [(buf.validate.field).uint64.const = 0];
 }
 
 message CopyrightConf {

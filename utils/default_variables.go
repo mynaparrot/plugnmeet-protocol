@@ -94,6 +94,8 @@ var (
 		IsAllow: true,
 	}
 
+	defaultTemplateFeatures = &plugnmeet.TemplateFeatures{}
+
 	defaultRoomFeatures = &plugnmeet.RoomCreateFeatures{
 		AllowWebcams:                 true,
 		MuteOnStart:                  false,
@@ -120,6 +122,7 @@ var (
 		SipDialInFeatures:            defaultSipDialInFeatures,
 		ExternalBroadcastingFeatures: defaultExternalBroadcastingFeatures,
 		CountdownTimerFeatures:       defaultCountdownTimerFeatures,
+		TemplateFeatures:             defaultTemplateFeatures,
 	}
 
 	defaultLockSettings = &plugnmeet.LockSettings{
